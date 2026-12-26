@@ -1132,4 +1132,2061 @@
     @media (max-width: 720px) {
       .header-content {
         align-items: flex-start;
-        
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
+
+      .notify-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+
+      .language-select {
+        flex: 1 1 110px;
+      }
+
+      .section-head {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .section-controls {
+        width: 100%;
+      }
+
+      .search-box {
+        max-width: none;
+        flex: 1 1 140px;
+      }
+
+      .news-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .ticker-label {
+        font-size: 10px;
+        padding: 3px 9px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track,
+      .live-dot,
+      .skeleton-card,
+      .refresh-button.loading svg {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="flag-stripe" aria-hidden="true"></div>
+
+  <header class="top-header">
+    <div class="header-content">
+      <div class="brand-block">
+        <div class="brand-small">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="liveLabel">بث مباشر للأخبار</span>
+        </div>
+        <h1 class="brand-title" id="appName">لاباركوه نيوز</h1>
+        <p class="brand-description" id="appDescription">أخبار تشاد وأفريقيا والعالم والرياضة لحظة بلحظة</p>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="تبديل الوضع الليلي" title="تبديل الوضع الليلي">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+        </button>
+
+        <button type="button" class="notify-btn" id="notifyButton" aria-label="تفعيل الإشعارات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="notifyButtonText">تفعيل الإشعارات</span>
+        </button>
+
+        <select id="languageSelect" class="language-select" aria-label="Language / اللغة">
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <div class="ticker-wrap" id="tickerWrap" hidden role="region" aria-label="أخبار عاجلة">
+    <span class="ticker-label" id="tickerLabel">عاجل</span>
+    <div class="ticker-viewport">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+  </div>
+
+  <nav class="category-bar" aria-label="أقسام الأخبار">
+    <div class="categories" id="categories">
+      <button class="category-button active" data-category="chad" type="button">تشاد</button>
+      <button class="category-button" data-category="africa" type="button">أفريقيا</button>
+      <button class="category-button" data-category="world" type="button">العالم</button>
+      <button class="category-button" data-category="sports" type="button">الرياضة</button>
+      <button class="category-button" data-category="saved" type="button">
+        <span id="savedTabLabel">المحفوظات</span>
+        <span class="count-badge" id="savedCount"></span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-content" id="mainContent">
+    <div class="section-head">
+      <h2 class="section-title" id="sectionTitle">أخبار تشاد</h2>
+      <div class="section-controls">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="searchInput" class="search-input" placeholder="ابحث في الأخبار..." aria-label="ابحث في الأخبار" />
+          <button type="button" id="searchClear" class="search-clear" hidden aria-label="مسح البحث">&times;</button>
+        </div>
+
+        <button class="refresh-button" id="refreshButton" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+          <span id="refreshButtonText">تحديث</span>
+        </button>
+
+        <button class="clear-saved-button" id="clearSavedButton" type="button" hidden>
+          مسح الكل
+        </button>
+      </div>
+    </div>
+
+    <div class="status-strip" id="statusStrip" aria-live="polite">
+      <div class="status-left">
+        <span class="status-dot loading" id="statusDot" aria-hidden="true"></span>
+        <span id="statusText">جارٍ جلب آخر الأخبار...</span>
+      </div>
+      <div id="statusMeta"></div>
+    </div>
+
+    <section id="newsContainer" class="news-grid" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    © <span id="currentYear"></span> <strong>Labarkouh News</strong> — <span id="footerTagline">أخبار موثوقة من مصادر متعددة</span>
+  </footer>
+
+  <div class="modal-backdrop" id="articleModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="modalClose" aria-label="إغلاق">&times;</button>
+      <img id="modalImage" class="modal-image" alt="" referrerpolicy="no-referrer" />
+      <div class="modal-body">
+        <div class="modal-meta">
+          <span class="modal-source" id="modalSource"></span>
+          <span class="lang-badge" id="modalLang"></span>
+          <span id="modalDate"></span>
+        </div>
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <p class="modal-description" id="modalDescription"></p>
+        <div class="modal-actions">
+          <a id="modalReadLink" class="btn-primary-link" href="#" target="_blank" rel="noopener noreferrer">
+            <span id="modalReadText">قراءة الخبر الكامل</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+          <button type="button" class="btn-secondary" id="modalSaveBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span id="modalSaveText">حفظ</span>
+          </button>
+          <button type="button" class="btn-secondary" id="modalShareBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span id="modalShareText">مشاركة</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="scroll-top" id="scrollTopBtn" aria-label="العودة إلى الأعلى" title="العودة إلى الأعلى">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ===================== Constants & Storage ===================== */
+      const STORAGE_KEYS = {
+        lang: "labarkouh_lang_v2",
+        theme: "labarkouh_theme_v2",
+        notify: "labarkouh_notify_v2",
+        saved: "labarkouh_saved_v2",
+        lastSeen: "labarkouh_last_seen_v3",
+        cachePrefix: "labarkouh_cache_v3_"
+      };
+
+      const CACHE_TTL_MS = 10 * 60 * 1000;
+      const POLL_INTERVAL_MS = 5 * 60 * 1000;
+      const FETCH_TIMEOUT_MS = 5500;
+      const HEDGE_DELAY_MS = 1100;
+      const MAX_ARTICLES = 20;
+      const MAX_SAVED = 100;
+
+      const memoryCache = new Map();
+      const fallbackImgCache = new Map();
+      let fastestProxyId = 0;
+      let manifestBlobUrl = "";
+
+      const storage = {
+        get(key, fallback = null) {
+          try {
+            const raw = window.localStorage.getItem(key);
+            return raw !== null ? JSON.parse(raw) : fallback;
+          } catch {
+            return fallback;
+          }
+        },
+        set(key, value) {
+          try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+          } catch {
+            /* تجاوز الامتلاء أو التصفح الخفي */
+          }
+        },
+        cleanupOldCaches() {
+          try {
+            const toDelete = [];
+            for (let i = 0; i < window.localStorage.length; i += 1) {
+              const k = window.localStorage.key(i);
+              if (k && k.startsWith("labarkouh_cache_v2_")) toDelete.push(k);
+            }
+            toDelete.forEach((k) => window.localStorage.removeItem(k));
+          } catch {
+            /* تجاهل الخطأ */
+          }
+        }
+      };
+
+      /* ===================== Localization ===================== */
+      const I18N = {
+        ar: {
+          dir: "rtl",
+          pageTitle: "لاباركوه نيوز | Labarkouh News",
+          appName: "لاباركوه نيوز",
+          appDescription: "أخبار تشاد وأفريقيا والعالم والرياضة لحظة بلحظة",
+          liveLabel: "بث مباشر للأخبار",
+          tickerLabel: "عاجل",
+          tickerAria: "شريط الأخبار العاجلة",
+          navAria: "أقسام الأخبار",
+          langAria: "اختر اللغة",
+          notifyEnable: "تفعيل الإشعارات",
+          notifyEnabled: "الإشعارات مفعّلة",
+          notifyUnsupported: "متصفحك لا يدعم إشعارات سطح المكتب في هذا الوضع.",
+          notifyDenied: "تم حظر الإشعارات من المتصفح. يمكنك تفعيلها من إعدادات الموقع.",
+          notifyOnToast: "تم تفعيل إشعارات الأخبار العاجلة.",
+          notifyOffToast: "تم إيقاف إشعارات الأخبار.",
+          notifyWelcomeTitle: "لاباركوه نيوز",
+          notifyWelcomeBody: "ستصلك تنبيهات عند توفر أخبار جديدة.",
+          themeToDark: "تفعيل الوضع الليلي",
+          themeToLight: "تفعيل الوضع النهاري",
+          refresh: "تحديث",
+          refreshing: "جارٍ التحديث...",
+          clearSaved: "مسح الكل",
+          clearSavedConfirmBtn: "تأكيد المسح؟",
+          clearSavedConfirm: "تم مسح جميع المقالات المحفوظة.",
+          searchPlaceholder: "ابحث في الأخبار...",
+          searchClear: "مسح البحث",
+          readMore: "اقرأ المزيد",
+          readFull: "قراءة الخبر الكامل",
+          previewFallbackDesc: "اضغط على «قراءة الخبر الكامل» للاطلاع على التفاصيل الكاملة من المصدر الرسمي.",
+          featuredBadge: "خبر رئيسي",
+          demoBadge: "تجريبي",
+          save: "حفظ",
+          saved: "محفوظ",
+          share: "مشاركة",
+          savedAdded: "تم حفظ الخبر.",
+          savedRemoved: "تمت إزالة الخبر.",
+          linkCopied: "تم نسخ رابط الخبر.",
+          copyFailed: "تعذّر نسخ الرابط.",
+          close: "إغلاق",
+          scrollTop: "العودة إلى الأعلى",
+          footerTagline: "أخبار موثوقة من مصادر متعددة",
+          categories: { chad: "تشاد", africa: "أفريقيا", world: "العالم", sports: "الرياضة", saved: "المحفوظات" },
+          sectionTitles: { chad: "أخبار تشاد", africa: "أخبار أفريقيا", world: "أخبار العالم", sports: "أخبار الرياضة", saved: "المقالات المحفوظة" },
+          statusLoading: "جارٍ جلب آخر الأخبار...",
+          statusUpdating: "عرض أخبار فورية — جارٍ استكمال بقية المصادر...",
+          statusLive: "مباشر من المصادر",
+          statusCached: "عرض نسخة محفوظة مؤقتًا",
+          statusDemo: "وضع المعاينة التجريبي — تعذّر الاتصال بالمصادر الحية",
+          statusSaved: "مقالاتك المحفوظة محليًا",
+          statusOffline: "أنت غير متصل بالإنترنت",
+          statusOnline: "عاد الاتصال، جارٍ التحديث...",
+          articlesCount: (n) => `${n} خبر`,
+          sourcesCount: (n) => `${n} ${n === 1 ? "مصدر" : "مصادر"}`,
+          updatedAt: (t) => `آخر تحديث: ${t}`,
+          emptySearchTitle: "لا توجد نتائج مطابقة",
+          emptySearchDesc: "جرّب البحث بكلمة أخرى أو امسح مربع البحث.",
+          emptySavedTitle: "لا توجد أخبار محفوظة بعد",
+          emptySavedDesc: "اضغط على أيقونة الحفظ في أي خبر للرجوع إليه لاحقًا حتى بدون إنترنت.",
+          retry: "إعادة المحاولة",
+          unknownSource: "مصدر إخباري",
+          justNow: "الآن"
+        },
+        fr: {
+          dir: "ltr",
+          pageTitle: "Labarkouh News | Actualités du Tchad et du monde",
+          appName: "Labarkouh News",
+          appDescription: "Actualités du Tchad, de l'Afrique, du monde et du sport en direct",
+          liveLabel: "FIL EN DIRECT",
+          tickerLabel: "FLASH",
+          tickerAria: "Bandeau des dernières actualités",
+          navAria: "Rubriques d'actualités",
+          langAria: "Choisir la langue",
+          notifyEnable: "Activer les alertes",
+          notifyEnabled: "Alertes activées",
+          notifyUnsupported: "Notifications non prises en charge dans ce contexte.",
+          notifyDenied: "Notifications bloquées dans les paramètres du navigateur.",
+          notifyOnToast: "Alertes d'actualités activées.",
+          notifyOffToast: "Alertes désactivées.",
+          notifyWelcomeTitle: "Labarkouh News",
+          notifyWelcomeBody: "Vous serez averti dès qu'un nouvel article est publié.",
+          themeToDark: "Activer le mode sombre",
+          themeToLight: "Activer le mode clair",
+          refresh: "Actualiser",
+          refreshing: "Chargement...",
+          clearSaved: "Tout effacer",
+          clearSavedConfirmBtn: "Confirmer ?",
+          clearSavedConfirm: "Tous les articles enregistrés ont été supprimés.",
+          searchPlaceholder: "Rechercher des articles...",
+          searchClear: "Effacer la recherche",
+          readMore: "Lire la suite",
+          readFull: "Lire l'article complet",
+          previewFallbackDesc: "Cliquez sur « Lire l'article complet » pour consulter tous les détails chez la source officielle.",
+          featuredBadge: "À la une",
+          demoBadge: "Démo",
+          save: "Enregistrer",
+          saved: "Enregistré",
+          share: "Partager",
+          savedAdded: "Article enregistré.",
+          savedRemoved: "Article retiré des favoris.",
+          linkCopied: "Lien copié.",
+          copyFailed: "Impossible de copier le lien.",
+          close: "Fermer",
+          scrollTop: "Retour en haut",
+          footerTagline: "Des informations fiables issues de plusieurs sources",
+          categories: { chad: "Tchad", africa: "Afrique", world: "Monde", sports: "Sport", saved: "Favoris" },
+          sectionTitles: { chad: "Actualités du Tchad", africa: "Actualités d'Afrique", world: "Actualités du Monde", sports: "Actualités Sportives", saved: "Articles enregistrés" },
+          statusLoading: "Récupération des dernières nouvelles...",
+          statusUpdating: "Chargement progressif des sources...",
+          statusLive: "En direct",
+          statusCached: "Version en cache affichée",
+          statusDemo: "Mode démo — connexion aux flux impossible",
+          statusSaved: "Articles enregistrés localement",
+          statusOffline: "Vous êtes hors ligne",
+          statusOnline: "Connexion rétablie, actualisation...",
+          articlesCount: (n) => `${n} article${n > 1 ? "s" : ""}`,
+          sourcesCount: (n) => `${n} source${n > 1 ? "s" : ""}`,
+          updatedAt: (t) => `Mis à jour : ${t}`,
+          emptySearchTitle: "Aucun résultat trouvé",
+          emptySearchDesc: "Essayez un autre mot-clé ou effacez la recherche.",
+          emptySavedTitle: "Aucun article enregistré",
+          emptySavedDesc: "Cliquez sur l'icône de favori pour relire vos articles même hors ligne.",
+          retry: "Réessayer",
+          unknownSource: "Source d'actualité",
+          justNow: "À l'instant"
+        },
+        en: {
+          dir: "ltr",
+          pageTitle: "Labarkouh News | Chad, Africa & World News",
+          appName: "Labarkouh News",
+          appDescription: "Live news from Chad, Africa, World & Sports",
+          liveLabel: "LIVE NEWS",
+          tickerLabel: "BREAKING",
+          tickerAria: "Breaking news ticker",
+          navAria: "News categories",
+          langAria: "Select language",
+          notifyEnable: "Enable alerts",
+          notifyEnabled: "Alerts enabled",
+          notifyUnsupported: "Desktop notifications are not supported here.",
+          notifyDenied: "Notifications are blocked in your browser settings.",
+          notifyOnToast: "Breaking news alerts enabled.",
+          notifyOffToast: "Breaking news alerts turned off.",
+          notifyWelcomeTitle: "Labarkouh News",
+          notifyWelcomeBody: "You will be notified when new headlines arrive.",
+          themeToDark: "Switch to dark mode",
+          themeToLight: "Switch to light mode",
+          refresh: "Refresh",
+          refreshing: "Loading...",
+          clearSaved: "Clear all",
+          clearSavedConfirmBtn: "Confirm?",
+          clearSavedConfirm: "All saved articles were removed.",
+          searchPlaceholder: "Search headlines...",
+          searchClear: "Clear search",
+          readMore: "Read more",
+          readFull: "Read full article",
+          previewFallbackDesc: "Click \"Read full article\" to view the complete report at the original source.",
+          featuredBadge: "Top Story",
+          demoBadge: "Demo",
+          save: "Save",
+          saved: "Saved",
+          share: "Share",
+          savedAdded: "Article saved.",
+          savedRemoved: "Article removed.",
+          linkCopied: "Article link copied.",
+          copyFailed: "Could not copy the link.",
+          close: "Close",
+          scrollTop: "Back to top",
+          footerTagline: "Trusted news from multiple sources",
+          categories: { chad: "Chad", africa: "Africa", world: "World", sports: "Sports", saved: "Saved" },
+          sectionTitles: { chad: "Chad News", africa: "Africa News", world: "World News", sports: "Sports News", saved: "Saved Articles" },
+          statusLoading: "Fetching latest headlines...",
+          statusUpdating: "Showing live items — loading more sources...",
+          statusLive: "Live",
+          statusCached: "Showing cached edition",
+          statusDemo: "Demo mode — live feeds unreachable",
+          statusSaved: "Saved locally on this device",
+          statusOffline: "You are offline",
+          statusOnline: "Back online, refreshing...",
+          articlesCount: (n) => `${n} article${n === 1 ? "" : "s"}`,
+          sourcesCount: (n) => `${n} source${n === 1 ? "" : "s"}`,
+          updatedAt: (t) => `Updated: ${t}`,
+          emptySearchTitle: "No matching stories",
+          emptySearchDesc: "Try a different keyword or clear the search box.",
+          emptySavedTitle: "No saved articles yet",
+          emptySavedDesc: "Tap the bookmark icon on any story to read it later offline.",
+          retry: "Retry",
+          unknownSource: "News Source",
+          justNow: "Just now"
+        }
+      };
+
+      /* ===================== Multi-Source RSS Feeds ===================== */
+      const CHAD_RE_AR = /(تشاد|نجامينا|أنجمينا|التشادي|التشادية|ديبي|موندو|أبيشي|بحيرة\s*تشاد)/;
+      const AFRICA_RE_AR = /(أفريقيا|إفريقيا|أفريقي|إفريقي|تشاد|السودان|النيجر|نيجيريا|الكاميرون|ليبيا|إثيوبيا|كينيا|المغرب|الجزائر|تونس|موريتانيا|السنغال|مالي|الساحل|الكونغو|جنوب\s*أفريقيا|الصومال|أوغندا)/;
+      const CHAD_RE_FR = /(tchad|n['’]?djam[ée]na|tchadien|d[ée]by|moundou|ab[ée]ch[ée]|sarh|tibesti|borkou|ouadda[ïi])/i;
+      const CHAD_RE_EN = /\b(chad|chadian|n['’]?djamena|ndjamena|deby|moundou|abeche|sarh|tibesti)\b/i;
+
+      const FEEDS = {
+        ar: {
+          chad: [
+            { url: "https://www.france24.com/ar/%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A7/rss", source: "France 24", lang: "ar", keywordFilter: CHAD_RE_AR },
+            { url: "https://feeds.bbci.co.uk/arabic/rss.xml", source: "BBC Arabic", lang: "ar", keywordFilter: CHAD_RE_AR },
+            { url: "https://news.google.com/rss/search?q=%D8%AA%D8%B4%D8%A7%D8%AF+OR+%D9%86%D8%AC%D8%A7%D9%85%D9%8A%D9%86%D8%A7+OR+%D8%A3%D9%86%D8%AC%D9%85%D9%8A%D9%86%D8%A7&hl=ar&gl=SA&ceid=SA:ar", source: "Google News", lang: "ar", isGoogle: true },
+            { url: "https://news.google.com/rss/search?q=%22%D8%A8%D8%AD%D9%8A%D8%B1%D8%A9+%D8%AA%D8%B4%D8%A7%D8%AF%22+OR+%D8%A7%D9%84%D8%AA%D8%B4%D8%A7%D8%AF%D9%8A+OR+%D8%A7%D9%84%D8%AA%D8%B4%D8%A7%D8%AF%D9%8A%D8%A9+OR+%22%D8%AF%D9%8A%D8%A8%D9%8A%22+%D8%AA%D8%B4%D8%A7%D8%AF&hl=ar&gl=EG&ceid=EG:ar", source: "Google News", lang: "ar", isGoogle: true }
+          ],
+          africa: [
+            { url: "https://www.france24.com/ar/%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A7/rss", source: "France 24", lang: "ar" },
+            { url: "https://feeds.bbci.co.uk/arabic/rss.xml", source: "BBC Arabic", lang: "ar", keywordFilter: AFRICA_RE_AR },
+            { url: "https://news.google.com/rss/search?q=%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A7+OR+%22%D8%A7%D9%84%D8%A7%D8%AA%D8%AD%D8%A7%D8%AF+%D8%A7%D9%84%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%22+OR+%D8%A7%D9%84%D8%B3%D8%A7%D8%AD%D9%84&hl=ar&gl=SA&ceid=SA:ar", source: "Google News", lang: "ar", isGoogle: true }
+          ],
+          world: [
+            { url: "https://feeds.bbci.co.uk/arabic/rss.xml", source: "BBC Arabic", lang: "ar" },
+            { url: "https://www.france24.com/ar/rss", source: "France 24", lang: "ar" },
+            { url: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=ar&gl=SA&ceid=SA:ar", source: "Google News", lang: "ar", isGoogle: true }
+          ],
+          sports: [
+            { url: "https://www.france24.com/ar/%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9/rss", source: "France 24 Sport", lang: "ar" },
+            { url: "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=ar&gl=SA&ceid=SA:ar", source: "Google News", lang: "ar", isGoogle: true },
+            { url: "https://news.google.com/rss/search?q=%22%D9%83%D8%A3%D8%B3+%D8%A3%D9%85%D9%85+%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A7%22+OR+%22%D8%AF%D9%88%D8%B1%D9%8A+%D8%A3%D8%A8%D8%B7%D8%A7%D9%84+%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A7%22+OR+%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AE%D8%A8+%D8%A7%D9%84%D8%AA%D8%B4%D8%A7%D8%AF%D9%8A&hl=ar&gl=SA&ceid=SA:ar", source: "Google News", lang: "ar", isGoogle: true }
+          ]
+        },
+        fr: {
+          chad: [
+            { url: "https://www.rfi.fr/fr/afrique/rss", source: "RFI Afrique", lang: "fr", keywordFilter: CHAD_RE_FR },
+            { url: "https://www.france24.com/fr/afrique/rss", source: "France 24", lang: "fr", keywordFilter: CHAD_RE_FR },
+            { url: "https://news.google.com/rss/search?q=Tchad+OR+%22N'Djamena%22&hl=fr&gl=FR&ceid=FR:fr", source: "Google News", lang: "fr", isGoogle: true },
+            { url: "https://news.google.com/rss/search?q=Tchad+(politique+OR+%C3%A9conomie+OR+sport+OR+s%C3%A9curit%C3%A9)&hl=fr&gl=FR&ceid=FR:fr", source: "Google News", lang: "fr", isGoogle: true }
+          ],
+          africa: [
+            { url: "https://www.france24.com/fr/afrique/rss", source: "France 24", lang: "fr" },
+            { url: "https://www.rfi.fr/fr/afrique/rss", source: "RFI Afrique", lang: "fr" },
+            { url: "https://news.google.com/rss/search?q=%22Afrique+centrale%22+OR+Sahel+OR+%22Union+africaine%22&hl=fr&gl=FR&ceid=FR:fr", source: "Google News", lang: "fr", isGoogle: true }
+          ],
+          world: [
+            { url: "https://www.france24.com/fr/monde/rss", source: "France 24", lang: "fr" },
+            { url: "https://www.rfi.fr/fr/monde/rss", source: "RFI Monde", lang: "fr" },
+            { url: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=fr&gl=FR&ceid=FR:fr", source: "Google News", lang: "fr", isGoogle: true }
+          ],
+          sports: [
+            { url: "https://www.france24.com/fr/sports/rss", source: "France 24 Sport", lang: "fr" },
+            { url: "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=fr&gl=FR&ceid=FR:fr", source: "Google News", lang: "fr", isGoogle: true },
+            { url: "https://news.google.com/rss/search?q=Tchad+sport+OR+football+Afrique+OR+CAN&hl=fr&gl=FR&ceid=FR:fr", source: "Google News", lang: "fr", isGoogle: true }
+          ]
+        },
+        en: {
+          chad: [
+            { url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml", source: "BBC Africa", lang: "en", keywordFilter: CHAD_RE_EN },
+            { url: "https://www.france24.com/en/africa/rss", source: "France 24", lang: "en", keywordFilter: CHAD_RE_EN },
+            { url: "https://news.google.com/rss/search?q=Chad+OR+%22N'Djamena%22&hl=en-US&gl=US&ceid=US:en", source: "Google News", lang: "en", isGoogle: true },
+            { url: "https://news.google.com/rss/search?q=Chad+(economy+OR+politics+OR+security+OR+sports)&hl=en-GB&gl=GB&ceid=GB:en", source: "Google News", lang: "en", isGoogle: true }
+          ],
+          africa: [
+            { url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml", source: "BBC Africa", lang: "en" },
+            { url: "https://www.france24.com/en/africa/rss", source: "France 24", lang: "en" },
+            { url: "https://news.google.com/rss/search?q=%22Central+Africa%22+OR+Sahel+OR+%22African+Union%22&hl=en-US&gl=US&ceid=US:en", source: "Google News", lang: "en", isGoogle: true }
+          ],
+          world: [
+            { url: "https://feeds.bbci.co.uk/news/world/rss.xml", source: "BBC World", lang: "en" },
+            { url: "https://www.france24.com/en/rss", source: "France 24", lang: "en" },
+            { url: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en", source: "Google News", lang: "en", isGoogle: true }
+          ],
+          sports: [
+            { url: "https://feeds.bbci.co.uk/sport/rss.xml", source: "BBC Sport", lang: "en" },
+            { url: "https://www.france24.com/en/sport/rss", source: "France 24 Sport", lang: "en" },
+            { url: "https://news.google.com/rss/search?q=AFCON+OR+%22African+football%22+OR+%22Chad+sport%22&hl=en-GB&gl=GB&ceid=GB:en", source: "Google News", lang: "en", isGoogle: true }
+          ]
+        }
+      };
+
+      /* ===================== Demo Fallback Content ===================== */
+      function buildDemoArticles(lang, category) {
+        const samples = {
+          ar: {
+            chad: [
+              { title: "معاينة تجريبية: متابعة مستجدات التنمية والبنية التحتية في تشاد", description: "تظهر هذه البطاقة عند تشغيل المنصة دون اتصال أو عند تعذّر الوصول إلى المصادر الحية." },
+              { title: "معاينة تجريبية: أبرز أخبار الاقتصاد والأسواق المحلية في نجامينا", description: "بمجرد عودة الاتصال يتم جلب أحدث العناوين مباشرة من مصادر إخبارية متعددة." },
+              { title: "معاينة تجريبية: مبادرات التعليم والتحول الرقمي للشباب التشادي", description: "اضغط على زر التحديث لإعادة محاولة الاتصال بالمصادر الحية." }
+            ],
+            africa: [
+              { title: "معاينة تجريبية: قضايا التكامل الإقليمي والتجارة في أفريقيا", description: "يجمع التطبيق آخر أخبار أفريقيا تلقائيًا من عدة منصات إعلامية." },
+              { title: "معاينة تجريبية: مشاريع الطاقة المتجددة والتنمية المستدامة", description: "يمكنك حفظ أي خبر في تبويب المحفوظات للرجوع إليه دون إنترنت." }
+            ],
+            world: [
+              { title: "معاينة تجريبية: أبرز التطورات السياسية والاقتصادية دوليًا", description: "يمكنك التبديل بين العربية والفرنسية والإنجليزية لتصفح مصادر كل لغة." },
+              { title: "معاينة تجريبية: مستجدات التكنولوجيا والعلوم حول العالم", description: "يدعم الموقع شريط الأخبار العاجلة السلس مع إيقافه عند التمرير فوقه." }
+            ],
+            sports: [
+              { title: "معاينة تجريبية: تغطية مستمرة لنتائج البطولات الأفريقية والعالمية", description: "عند توفر الاتصال تظهر أحدث الأخبار الرياضية بالوقت الفعلي." },
+              { title: "معاينة تجريبية: تحضيرات المنتخبات للاستحقاقات القارية المقبلة", description: "استخدم مربع البحث السريع لتصفية العناوين." }
+            ]
+          },
+          fr: {
+            chad: [
+              { title: "Aperçu démo : projets de développement et d'infrastructures au Tchad", description: "Cet aperçu s'affiche lorsque les flux en direct sont inaccessibles." },
+              { title: "Aperçu démo : actualités économiques à N'Djamena", description: "Dès le retour de la connexion, les titres réels se chargent automatiquement." }
+            ],
+            africa: [{ title: "Aperçu démo : coopération régionale et échanges en Afrique", description: "Labarkouh News regroupe plusieurs sources africaines." }],
+            world: [{ title: "Aperçu démo : grands dossiers internationaux", description: "Changez de langue entre l'arabe, le français et l'anglais." }],
+            sports: [{ title: "Aperçu démo : championnats africains et internationaux", description: "Les dernières dépêches sportives s'affichent automatiquement en ligne." }]
+          },
+          en: {
+            chad: [
+              { title: "Demo preview: Infrastructure and development updates across Chad", description: "Shown when live feeds are temporarily unreachable or offline." },
+              { title: "Demo preview: Economy and local highlights from N'Djamena", description: "Real headlines load automatically once live feeds connect." }
+            ],
+            africa: [{ title: "Demo preview: Regional cooperation and trade across Africa", description: "Labarkouh News aggregates multiple regional and international outlets." }],
+            world: [{ title: "Demo preview: Key political and economic developments worldwide", description: "Switch effortlessly between Arabic, French, and English sources." }],
+            sports: [{ title: "Demo preview: Coverage of African and international leagues", description: "Latest sports headlines load automatically when online." }]
+          }
+        };
+
+        const list = (samples[lang] && samples[lang][category]) || samples.ar.chad;
+        return list.map((item, idx) => ({
+          id: `demo-${lang}-${category}-${idx}`,
+          title: item.title,
+          description: item.description,
+          link: "",
+          image: "",
+          source: I18N[lang].appName,
+          lang,
+          category,
+          timestamp: Date.now() - idx * 60000,
+          isDemo: true
+        }));
+      }
+
+      /* ===================== Lightweight SVG Fallback (Memoized) ===================== */
+      function escapeXml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&apos;");
+      }
+
+      function getFallbackImage(category, lang = "ar") {
+        const key = `${lang}_${category}`;
+        if (fallbackImgCache.has(key)) return fallbackImgCache.get(key);
+
+        const label = (I18N[lang] && I18N[lang].categories[category]) || "NEWS";
+        const brand = (I18N[lang] && I18N[lang].appName) || "Labarkouh News";
+        const palettes = {
+          chad: ["#002664", "#0c3d91"],
+          africa: ["#0b3b2e", "#115e59"],
+          world: ["#1e293b", "#0f172a"],
+          sports: ["#7f1d1d", "#991b1b"],
+          saved: ["#1e1b4b", "#312e81"]
+        };
+        const [c1, c2] = palettes[category] || palettes.chad;
+        const svg =
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">` +
+          `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+          `<stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>` +
+          `</linearGradient></defs>` +
+          `<rect width="640" height="360" fill="url(#g)"/>` +
+          `<circle cx="550" cy="76" r="110" fill="#FECB00" opacity="0.1"/>` +
+          `<circle cx="96" cy="296" r="136" fill="#C60C30" opacity="0.14"/>` +
+          `<rect x="0" y="350" width="213.4" height="10" fill="#002664"/>` +
+          `<rect x="213.4" y="350" width="213.3" height="10" fill="#FECB00"/>` +
+          `<rect x="426.7" y="350" width="213.3" height="10" fill="#C60C30"/>` +
+          `<text x="320" y="168" text-anchor="middle" fill="#FECB00" font-family="Cairo,system-ui,Arial,sans-serif" font-size="36" font-weight="800">${escapeXml(label)}</text>` +
+          `<text x="320" y="212" text-anchor="middle" fill="#ffffff" opacity="0.82" font-family="Cairo,system-ui,Arial,sans-serif" font-size="18" font-weight="600">${escapeXml(brand)}</text>` +
+          `</svg>`;
+        const dataUrl = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+        fallbackImgCache.set(key, dataUrl);
+        return dataUrl;
+      }
+
+      const ICONS = {
+        moon: `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`,
+        sun: `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`,
+        bookmark: (filled) => `<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" fill="${filled ? "currentColor" : "none"}"></path>`,
+        share: `<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>`,
+        eye: `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`
+      };
+
+      /* ===================== Fast Text & URL Helpers (No DOMParser spam) ===================== */
+      const ENTITY_MAP = {
+        "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'",
+        "&apos;": "'", "&nbsp;": " ", "&laquo;": "«", "&raquo;": "»",
+        "&ndash;": "–", "&mdash;": "—", "&hellip;": "…"
+      };
+
+      function decodeEntities(str) {
+        return String(str).replace(/&(?:#x([0-9a-f]+)|#([0-9]+)|[a-z]+);/gi, (match, hex, dec) => {
+          if (hex) return String.fromCodePoint(parseInt(hex, 16));
+          if (dec) return String.fromCodePoint(parseInt(dec, 10));
+          return ENTITY_MAP[match.toLowerCase()] ?? match;
+        });
+      }
+
+      function stripHtmlFast(raw) {
+        if (!raw) return "";
+        return decodeEntities(
+          String(raw)
+            .replace(/<script[\s\S]*?<\/script>/gi, " ")
+            .replace(/<style[\s\S]*?<\/style>/gi, " ")
+            .replace(/<[^>]+>/g, " ")
+        ).replace(/\s+/g, " ").trim();
+      }
+
+      function safeUrl(raw) {
+        if (!raw) return "";
+        try {
+          const parsed = new URL(String(raw).trim(), window.location.href);
+          return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+        } catch {
+          return "";
+        }
+      }
+
+      function safeImageUrl(raw) {
+        let url = safeUrl(raw);
+        if (!url) return "";
+        if (window.location.protocol === "https:" && url.startsWith("http://")) {
+          url = "https://" + url.slice(7);
+        }
+        if (/(?:google(?:usercontent)?\.com\/.*(?:branding|favicon|1x1)|pixel\.gif|spacer\.gif|blank\.gif|news\.google\.com)/i.test(url)) {
+          return "";
+        }
+        return url;
+      }
+
+      function extractImgFromHtmlFast(html) {
+        if (!html) return "";
+        const m = String(html).match(/<img[^>]+?(?:data-src|data-lazy-src|data-original|src)=["']([^"']+)["']/i);
+        if (m && m[1]) return safeImageUrl(decodeEntities(m[1]));
+        const s = String(html).match(/srcset=["']\s*([^"',\s]+)/i);
+        if (s && s[1]) return safeImageUrl(decodeEntities(s[1]));
+        return "";
+      }
+
+      function parseDate(raw) {
+        if (!raw) return 0;
+        let str = String(raw).trim();
+        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(str)) {
+          str = str.replace(" ", "T") + "Z";
+        }
+        const t = Date.parse(str);
+        return Number.isNaN(t) ? 0 : t;
+      }
+
+      const GOOGLE_SOURCE_RE = /google\s*news|أخبار\s*google|actualit[ée]s\s*google|google\s*actualit[ée]s/i;
+
+      function cleanGoogleTitle(rawTitle, rawSource) {
+        let title = stripHtmlFast(rawTitle);
+        let source = stripHtmlFast(rawSource);
+        if (GOOGLE_SOURCE_RE.test(source)) source = "";
+
+        const lastSep = Math.max(
+          title.lastIndexOf(" - "),
+          title.lastIndexOf(" — "),
+          title.lastIndexOf(" – ")
+        );
+        if (lastSep >= 16) {
+          const candidate = title.slice(lastSep + 3).trim();
+          if (candidate.length >= 2 && candidate.length <= 55 && !GOOGLE_SOURCE_RE.test(candidate)) {
+            if (!source) source = candidate;
+            title = title.slice(0, lastSep).trim();
+          }
+        }
+        title = title.replace(/\s+[-–—]\s*(google\s*news|أخبار\s*google|actualit[ée]s\s*google)$/i, "").trim();
+        return { title, source };
+      }
+
+      function normalizeLinkForDedupe(link) {
+        if (!link) return "";
+        try {
+          const u = new URL(link);
+          ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "fbclid", "oc"].forEach((p) => u.searchParams.delete(p));
+          return u.origin + u.pathname + u.search;
+        } catch {
+          return link.toLowerCase();
+        }
+      }
+
+      function makeArticleId(link, title) {
+        const seed = (link || title || "").toLowerCase().trim();
+        let hash = 5381;
+        for (let i = 0; i < seed.length; i += 1) {
+          hash = ((hash << 5) + hash) + seed.charCodeAt(i);
+        }
+        return `art-${(hash >>> 0).toString(36)}`;
+      }
+
+      function formatRelativeTime(timestamp, lang, isDemo) {
+        const dict = I18N[lang];
+        if (isDemo) return dict.demoBadge;
+        if (!timestamp) return "";
+        const diffSec = Math.round((timestamp - Date.now()) / 1000);
+        const absSec = Math.abs(diffSec);
+        if (absSec < 45) return dict.justNow;
+
+        if (absSec < 7 * 86400 && typeof Intl !== "undefined" && Intl.RelativeTimeFormat) {
+          try {
+            const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+            if (absSec < 3600) return rtf.format(Math.round(diffSec / 60), "minute");
+            if (absSec < 86400) return rtf.format(Math.round(diffSec / 3600), "hour");
+            return rtf.format(Math.round(diffSec / 86400), "day");
+          } catch {
+            /* التراجع للتاريخ القياسي */
+          }
+        }
+        try {
+          return new Date(timestamp).toLocaleDateString(lang, { day: "numeric", month: "short" });
+        } catch {
+          return "";
+        }
+      }
+
+      function formatClockTime(timestamp, lang) {
+        try {
+          return new Date(timestamp).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+        } catch {
+          return "";
+        }
+      }
+
+      /* ===================== Dynamic PWA Manifest ===================== */
+      function injectDynamicManifest(lang) {
+        if (!window.location.protocol.startsWith("http")) return;
+        const manifestEl = document.getElementById("pwaManifest");
+        if (!manifestEl || !window.URL || !window.Blob) return;
+
+        const dict = I18N[lang] || I18N.ar;
+        const iconSvg =
+          `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E` +
+          `%3Crect fill='%23002664' width='512' height='512' rx='108'/%3E` +
+          `%3Crect y='452' width='171' height='60' fill='%23002664'/%3E` +
+          `%3Crect x='171' y='452' width='170' height='60' fill='%23FECB00'/%3E` +
+          `%3Crect x='341' y='452' width='171' height='60' fill='%23C60C30'/%3E` +
+          `%3Ctext x='256' y='326' font-size='260' text-anchor='middle' fill='%23FECB00' font-family='system-ui,Arial,sans-serif' font-weight='800'%3EL%3C/text%3E%3C/svg%3E`;
+
+        try {
+          if (manifestBlobUrl) URL.revokeObjectURL(manifestBlobUrl);
+          const blob = new Blob([JSON.stringify({
+            name: dict.appName,
+            short_name: "Labarkouh",
+            description: dict.appDescription,
+            lang,
+            dir: dict.dir,
+            start_url: window.location.pathname || "./",
+            display: "standalone",
+            background_color: "#002664",
+            theme_color: "#002664",
+            icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+          })], { type: "application/manifest+json" });
+          manifestBlobUrl = URL.createObjectURL(blob);
+          manifestEl.href = manifestBlobUrl;
+        } catch {
+          /* تجاهل الخطأ في البيئات المقيدة */
+        }
+      }
+
+      /* ===================== Parsing & Hedged Racing Proxy Engine ===================== */
+      function normalizeArticle(raw, feed, category) {
+        const link = safeUrl(raw.link);
+        const { title, source } = feed.isGoogle
+          ? cleanGoogleTitle(raw.title || "", raw.source || "")
+          : { title: stripHtmlFast(raw.title || ""), source: stripHtmlFast(raw.source || feed.source) };
+
+        if (!title) return null;
+
+        let desc = stripHtmlFast(raw.description || raw.content || "");
+        const descLow = desc.toLowerCase();
+        const titleLow = title.toLowerCase();
+        if (
+          !desc ||
+          desc.length < 20 ||
+          descLow === titleLow ||
+          (feed.isGoogle && (descLow.startsWith(titleLow.slice(0, 28)) || GOOGLE_SOURCE_RE.test(desc)))
+        ) {
+          desc = ""; // لا نكرر الجملة الطويلة على كل بطاقة
+        }
+
+        if (feed.keywordFilter && !feed.keywordFilter.test(`${title} ${desc}`)) {
+          return null;
+        }
+
+        return {
+          id: makeArticleId(link, title),
+          title,
+          description: desc,
+          link,
+          image: safeImageUrl(raw.image),
+          source: source || (feed.isGoogle ? I18N[feed.lang].unknownSource : feed.source),
+          lang: feed.lang,
+          category,
+          timestamp: parseDate(raw.pubDate),
+          isDemo: false
+        };
+      }
+
+      function parseXmlFeed(xmlText, feed, category) {
+        const cleanXml = String(xmlText || "").replace(/^\uFEFF/, "").trim();
+        if (!cleanXml || cleanXml[0] !== "<") throw new Error("Not XML");
+
+        const doc = new DOMParser().parseFromString(cleanXml, "text/xml");
+        if (doc.querySelector("parsererror")) throw new Error("Invalid XML");
+
+        let nodes = Array.from(doc.getElementsByTagName("item"));
+        const isAtom = nodes.length === 0;
+        if (isAtom) nodes = Array.from(doc.getElementsByTagName("entry"));
+        if (nodes.length === 0) throw new Error("No entries");
+
+        const getText = (parent, tag) => {
+          const el = parent.getElementsByTagName(tag)[0];
+          return el ? (el.textContent || "").trim() : "";
+        };
+
+        const getImage = (node, rawDesc, rawContent) => {
+          const mediaThumbs = Array.from(node.getElementsByTagNameNS("*", "thumbnail"));
+          const mediaContents = Array.from(node.getElementsByTagNameNS("*", "content"));
+          for (const m of [...mediaContents, ...mediaThumbs]) {
+            const url = m.getAttribute("url");
+            const medium = (m.getAttribute("medium") || "").toLowerCase();
+            const type = (m.getAttribute("type") || "").toLowerCase();
+            if (url && (!medium || medium === "image") && (!type || type.startsWith("image/"))) {
+              const ok = safeImageUrl(url);
+              if (ok) return ok;
+            }
+          }
+
+          const itunesImg = node.getElementsByTagNameNS("*", "image")[0];
+          if (itunesImg) {
+            const href = itunesImg.getAttribute("href");
+            const ok = safeImageUrl(href);
+            if (ok) return ok;
+            const nestedUrl = getText(itunesImg, "url");
+            const ok2 = safeImageUrl(nestedUrl);
+            if (ok2) return ok2;
+          }
+
+          const enclosures = Array.from(node.getElementsByTagName("enclosure"));
+          for (const enc of enclosures) {
+            const url = enc.getAttribute("url") || "";
+            const type = (enc.getAttribute("type") || "").toLowerCase();
+            if (url && (!type || type.startsWith("image/") || /\.(jpe?g|png|webp|gif)(\?|$)/i.test(url))) {
+              const ok = safeImageUrl(url);
+              if (ok) return ok;
+            }
+          }
+
+          if (isAtom) {
+            const links = Array.from(node.getElementsByTagName("link"));
+            for (const l of links) {
+              if ((l.getAttribute("rel") || "") === "enclosure" && (l.getAttribute("type") || "").startsWith("image/")) {
+                const ok = safeImageUrl(l.getAttribute("href"));
+                if (ok) return ok;
+              }
+            }
+          }
+
+          return extractImgFromHtmlFast(rawContent) || extractImgFromHtmlFast(rawDesc);
+        };
+
+        const items = [];
+        for (const node of nodes) {
+          const rawTitle = getText(node, "title");
+          let rawLink = getText(node, "link");
+          if (isAtom && !rawLink) {
+            const linkEl = node.getElementsByTagName("link")[0];
+            if (linkEl) rawLink = linkEl.getAttribute("href") || "";
+          }
+          const rawContent = getText(node, "content:encoded") || getText(node, "content");
+          const rawDesc = isAtom ? (getText(node, "summary") || rawContent) : getText(node, "description");
+          const rawDate = isAtom
+            ? (getText(node, "updated") || getText(node, "published"))
+            : (getText(node, "pubDate") || getText(node, "dc:date"));
+          const rawSource = getText(node, "source");
+
+          const article = normalizeArticle({
+            title: rawTitle,
+            link: rawLink,
+            description: rawDesc,
+            content: rawContent,
+            pubDate: rawDate,
+            source: rawSource,
+            image: getImage(node, rawDesc, rawContent)
+          }, feed, category);
+          if (article) items.push(article);
+        }
+
+        // نعيد العناصر حتى لو صفّتها keywordFilter لتجنب إرهاق بقية الوسطاء بلا جدوى
+        return items;
+      }
+
+      function parseRss2JsonFeed(data, feed, category) {
+        if (!data || data.status !== "ok" || !Array.isArray(data.items) || data.items.length === 0) {
+          throw new Error("Bad rss2json");
+        }
+        const items = [];
+        for (const it of data.items) {
+          const src = feed.isGoogle ? (it.author || "") : (it.author || (data.feed && data.feed.title) || feed.source);
+          const art = normalizeArticle({
+            title: it.title,
+            link: it.link,
+            description: it.description,
+            content: it.content,
+            pubDate: it.pubDate,
+            source: src,
+            image:
+              it.thumbnail ||
+              (it.enclosure && (it.enclosure.link || it.enclosure.thumbnail)) ||
+              extractImgFromHtmlFast(it.content) ||
+              extractImgFromHtmlFast(it.description)
+          }, feed, category);
+          if (art) items.push(art);
+        }
+        return items;
+      }
+
+      function fetchFeedFast(feed, category, externalSignal) {
+        const encoded = encodeURIComponent(feed.url);
+        const proxies = [
+          { id: 0, type: "xml", url: `https://corsproxy.io/?url=${encoded}` },
+          { id: 1, type: "xml", url: `https://api.allorigins.win/raw?url=${encoded}` },
+          { id: 2, type: "json", url: `https://api.rss2json.com/v1/api.json?rss_url=${encoded}` }
+        ];
+        const order = [proxies[fastestProxyId], ...proxies.filter((p) => p.id !== fastestProxyId)];
+
+        const controllers = [];
+        const timers = [];
+        let settled = false;
+
+        const cleanup = () => {
+          timers.forEach((t) => window.clearTimeout(t));
+          timers.length = 0;
+          controllers.forEach((c) => {
+            try { c.abort(); } catch {}
+          });
+          controllers.length = 0;
+        };
+
+        return new Promise((resolve, reject) => {
+          let launched = 0;
+          let failed = 0;
+          const total = order.length;
+
+          const onExternalAbort = () => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new DOMException("Aborted", "AbortError"));
+          };
+
+          if (externalSignal) {
+            if (externalSignal.aborted) {
+              reject(new DOMException("Aborted", "AbortError"));
+              return;
+            }
+            externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+          }
+
+          const finishOk = (items, proxyId) => {
+            if (settled) return;
+            settled = true;
+            fastestProxyId = proxyId;
+            if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
+            cleanup();
+            resolve(items);
+          };
+
+          const launch = (idx) => {
+            if (settled || idx >= total) return;
+            launched += 1;
+            const proxy = order[idx];
+            const ctrl = new AbortController();
+            controllers.push(ctrl);
+            const reqTimer = window.setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+            timers.push(reqTimer);
+
+            (async () => {
+              try {
+                const res = await fetch(proxy.url, { signal: ctrl.signal });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const items = proxy.type === "xml"
+                  ? parseXmlFeed(await res.text(), feed, category)
+                  : parseRss2JsonFeed(await res.json(), feed, category);
+                finishOk(items, proxy.id);
+              } catch {
+                if (settled) return;
+                failed += 1;
+                if (launched < total) launch(launched);
+                if (failed >= total) {
+                  settled = true;
+                  if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
+                  cleanup();
+                  reject(new Error("All proxies failed"));
+                }
+              } finally {
+                window.clearTimeout(reqTimer);
+              }
+            })();
+          };
+
+          launch(0);
+          timers.push(window.setTimeout(() => { if (!settled && launched === 1) launch(1); }, HEDGE_DELAY_MS));
+          timers.push(window.setTimeout(() => { if (!settled && launched === 2) launch(2); }, HEDGE_DELAY_MS * 2));
+        });
+      }
+
+      /* ===================== Smart Deduplication & Source Balancing ===================== */
+      function mixAndSortArticles(articles) {
+        const seenTitles = new Set();
+        const seenLinks = new Set();
+        const unique = [];
+
+        for (const art of articles) {
+          const tKey = art.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 56);
+          const lKey = normalizeLinkForDedupe(art.link);
+          if ((tKey && seenTitles.has(tKey)) || (lKey && seenLinks.has(lKey))) continue;
+          if (tKey) seenTitles.add(tKey);
+          if (lKey) seenLinks.add(lKey);
+          unique.push(art);
+        }
+
+        // ترتيب مبدئي بالأحدث مع تفضيل طفيف للأخبار المصورة عند تقارب الوقت
+        unique.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        // اختيار متوازن يمنع مصدرًا واحدًا من احتكار القائمة
+        const bySourceCount = new Map();
+        const selected = [];
+        const deferred = [];
+
+        for (const art of unique) {
+          const sKey = (art.source || "").toLowerCase().trim();
+          const c = bySourceCount.get(sKey) || 0;
+          if (c < 2) {
+            selected.push(art);
+            bySourceCount.set(sKey, c + 1);
+          } else {
+            deferred.push(art);
+          }
+          if (selected.length >= MAX_ARTICLES) break;
+        }
+
+        if (selected.length < MAX_ARTICLES) {
+          const extra = [];
+          for (const art of deferred) {
+            const sKey = (art.source || "").toLowerCase().trim();
+            const c = bySourceCount.get(sKey) || 0;
+            if (c < 4) {
+              selected.push(art);
+              bySourceCount.set(sKey, c + 1);
+              if (selected.length >= MAX_ARTICLES) break;
+            } else {
+              extra.push(art);
+            }
+          }
+          for (const art of extra) {
+            if (selected.length >= MAX_ARTICLES) break;
+            selected.push(art);
+          }
+        }
+
+        selected.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        // ترقية أحدث خبر بصورة حقيقية ليكون الخبر الرئيسي إذا كان حديثًا
+        const topWithImgIdx = selected.findIndex((a, idx) => idx < 10 && Boolean(a.image));
+        if (topWithImgIdx > 0) {
+          const [hero] = selected.splice(topWithImgIdx, 1);
+          selected.unshift(hero);
+        }
+
+        return selected;
+      }
+
+      /* ===================== Application State ===================== */
+      const savedLang = storage.get(STORAGE_KEYS.lang, "ar");
+      const savedTheme = storage.get(
+        STORAGE_KEYS.theme,
+        window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+      );
+
+      const state = {
+        lang: I18N[savedLang] ? savedLang : "ar",
+        category: "chad",
+        theme: savedTheme === "dark" ? "dark" : "light",
+        notifyEnabled: Boolean(storage.get(STORAGE_KEYS.notify, false)),
+        savedArticles: Array.isArray(storage.get(STORAGE_KEYS.saved, [])) ? storage.get(STORAGE_KEYS.saved, []) : [],
+        articles: [],
+        sourceMode: "loading", // live | updating | cached | demo | saved | loading
+        lastUpdated: 0,
+        searchQuery: "",
+        activeRequestId: 0,
+        activeController: null,
+        modalArticle: null,
+        lastFocusedEl: null,
+        pollTimer: null,
+        clearConfirmTimer: null,
+        clearConfirming: false
+      };
+
+      /* ===================== DOM References ===================== */
+      const els = {
+        html: document.documentElement,
+        metaTheme: document.getElementById("metaTheme"),
+        metaDesc: document.getElementById("metaDescription"),
+        liveLabel: document.getElementById("liveLabel"),
+        appName: document.getElementById("appName"),
+        appDescription: document.getElementById("appDescription"),
+        themeToggle: document.getElementById("themeToggle"),
+        themeIcon: document.getElementById("themeIcon"),
+        notifyButton: document.getElementById("notifyButton"),
+        notifyButtonText: document.getElementById("notifyButtonText"),
+        languageSelect: document.getElementById("languageSelect"),
+        tickerWrap: document.getElementById("tickerWrap"),
+        tickerLabel: document.getElementById("tickerLabel"),
+        tickerTrack: document.getElementById("tickerTrack"),
+        categoriesNav: document.querySelector(".category-bar"),
+        categories: document.getElementById("categories"),
+        savedTabLabel: document.getElementById("savedTabLabel"),
+        savedCount: document.getElementById("savedCount"),
+        sectionTitle: document.getElementById("sectionTitle"),
+        searchInput: document.getElementById("searchInput"),
+        searchClear: document.getElementById("searchClear"),
+        refreshButton: document.getElementById("refreshButton"),
+        refreshButtonText: document.getElementById("refreshButtonText"),
+        clearSavedButton: document.getElementById("clearSavedButton"),
+        statusDot: document.getElementById("statusDot"),
+        statusText: document.getElementById("statusText"),
+        statusMeta: document.getElementById("statusMeta"),
+        newsContainer: document.getElementById("newsContainer"),
+        currentYear: document.getElementById("currentYear"),
+        footerTagline: document.getElementById("footerTagline"),
+        articleModal: document.getElementById("articleModal"),
+        modalClose: document.getElementById("modalClose"),
+        modalImage: document.getElementById("modalImage"),
+        modalSource: document.getElementById("modalSource"),
+        modalLang: document.getElementById("modalLang"),
+        modalDate: document.getElementById("modalDate"),
+        modalTitle: document.getElementById("modalTitle"),
+        modalDescription: document.getElementById("modalDescription"),
+        modalReadLink: document.getElementById("modalReadLink"),
+        modalReadText: document.getElementById("modalReadText"),
+        modalSaveBtn: document.getElementById("modalSaveBtn"),
+        modalSaveText: document.getElementById("modalSaveText"),
+        modalShareBtn: document.getElementById("modalShareBtn"),
+        modalShareText: document.getElementById("modalShareText"),
+        scrollTopBtn: document.getElementById("scrollTopBtn"),
+        toastContainer: document.getElementById("toastContainer")
+      };
+
+      /* ===================== UI Helpers ===================== */
+      function showToast(message, type = "info") {
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+        window.setTimeout(() => toast.remove(), 3000);
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme === "dark" ? "dark" : "light";
+        els.html.setAttribute("data-theme", state.theme);
+        els.metaTheme.setAttribute("content", state.theme === "dark" ? "#08111f" : "#002664");
+        els.themeIcon.innerHTML = state.theme === "dark" ? ICONS.sun : ICONS.moon;
+        const dict = I18N[state.lang];
+        const label = state.theme === "dark" ? dict.themeToLight : dict.themeToDark;
+        els.themeToggle.setAttribute("aria-label", label);
+        els.themeToggle.setAttribute("title", label);
+        storage.set(STORAGE_KEYS.theme, state.theme);
+      }
+
+      function updateNotifyButtonUI() {
+        const dict = I18N[state.lang];
+        const isActive = "Notification" in window && Notification.permission === "granted" && state.notifyEnabled;
+        els.notifyButton.classList.toggle("enabled", isActive);
+        els.notifyButtonText.textContent = isActive ? dict.notifyEnabled : dict.notifyEnable;
+        els.notifyButton.setAttribute("aria-pressed", String(isActive));
+      }
+
+      function resetClearConfirm() {
+        state.clearConfirming = false;
+        window.clearTimeout(state.clearConfirmTimer);
+        els.clearSavedButton.classList.remove("confirming");
+        els.clearSavedButton.textContent = I18N[state.lang].clearSaved;
+      }
+
+      function applyTranslations() {
+        const dict = I18N[state.lang];
+        els.html.lang = state.lang;
+        els.html.dir = dict.dir;
+        document.title = dict.pageTitle;
+        els.metaDesc.setAttribute("content", dict.appDescription);
+
+        els.appName.textContent = dict.appName;
+        els.appDescription.textContent = dict.appDescription;
+        els.liveLabel.textContent = dict.liveLabel;
+        els.languageSelect.value = state.lang;
+        els.languageSelect.setAttribute("aria-label", dict.langAria);
+
+        els.tickerLabel.textContent = dict.tickerLabel;
+        els.tickerWrap.setAttribute("aria-label", dict.tickerAria);
+        els.categoriesNav.setAttribute("aria-label", dict.navAria);
+
+        els.categories.querySelectorAll(".category-button").forEach((btn) => {
+          const cat = btn.dataset.category;
+          if (cat === "saved") {
+            els.savedTabLabel.textContent = dict.categories.saved;
+          } else if (dict.categories[cat]) {
+            btn.textContent = dict.categories[cat];
+          }
+          btn.classList.toggle("active", cat === state.category);
+        });
+
+        els.sectionTitle.textContent = dict.sectionTitles[state.category] || dict.sectionTitles.chad;
+        els.searchInput.placeholder = dict.searchPlaceholder;
+        els.searchInput.setAttribute("aria-label", dict.searchPlaceholder);
+        els.searchClear.setAttribute("aria-label", dict.searchClear);
+        els.refreshButtonText.textContent = dict.refresh;
+        resetClearConfirm();
+        els.footerTagline.textContent = dict.footerTagline;
+        els.modalClose.setAttribute("aria-label", dict.close);
+        els.modalReadText.textContent = dict.readFull;
+        els.modalShareText.textContent = dict.share;
+        els.scrollTopBtn.setAttribute("aria-label", dict.scrollTop);
+        els.scrollTopBtn.setAttribute("title", dict.scrollTop);
+
+        updateNotifyButtonUI();
+        applyTheme(state.theme);
+        updateSavedBadge();
+        updateActionButtonsVisibility();
+        injectDynamicManifest(state.lang);
+      }
+
+      function updateSavedBadge() {
+        const count = state.savedArticles.length;
+        els.savedCount.textContent = count > 0 ? String(count) : "";
+      }
+
+      function updateActionButtonsVisibility() {
+        const isSavedTab = state.category === "saved";
+        els.refreshButton.hidden = isSavedTab;
+        els.clearSavedButton.hidden = !isSavedTab || state.savedArticles.length === 0;
+        if (!isSavedTab) resetClearConfirm();
+      }
+
+      function isArticleSaved(id) {
+        return state.savedArticles.some((item) => item.id === id);
+      }
+
+      function toggleSaveArticle(article) {
+        if (!article) return false;
+        const dict = I18N[state.lang];
+        const exists = isArticleSaved(article.id);
+        if (exists) {
+          state.savedArticles = state.savedArticles.filter((item) => item.id !== article.id);
+          showToast(dict.savedRemoved);
+        } else {
+          state.savedArticles = [article, ...state.savedArticles].slice(0, MAX_SAVED);
+          showToast(dict.savedAdded, "success");
+        }
+        storage.set(STORAGE_KEYS.saved, state.savedArticles);
+        updateSavedBadge();
+        updateActionButtonsVisibility();
+
+        if (state.category === "saved") {
+          renderArticles();
+        } else {
+          const nowSaved = !exists;
+          els.newsContainer.querySelectorAll(`[data-save-id="${article.id}"]`).forEach((btn) => {
+            btn.classList.toggle("saved", nowSaved);
+            btn.setAttribute("aria-pressed", String(nowSaved));
+            btn.setAttribute("aria-label", nowSaved ? dict.saved : dict.save);
+            btn.setAttribute("title", nowSaved ? dict.saved : dict.save);
+            const svg = btn.querySelector("svg");
+            if (svg) svg.innerHTML = ICONS.bookmark(nowSaved);
+          });
+        }
+
+        if (state.modalArticle && state.modalArticle.id === article.id) {
+          syncModalSaveButton(article.id);
+        }
+        return !exists;
+      }
+
+      function syncModalSaveButton(articleId) {
+        const dict = I18N[state.lang];
+        const saved = isArticleSaved(articleId);
+        els.modalSaveText.textContent = saved ? dict.saved : dict.save;
+        els.modalSaveBtn.setAttribute("aria-pressed", String(saved));
+        const svg = els.modalSaveBtn.querySelector("svg");
+        if (svg) svg.innerHTML = ICONS.bookmark(saved);
+      }
+
+      async function shareArticle(article) {
+        if (!article) return;
+        const dict = I18N[state.lang];
+        const shareUrl = article.link || (window.location.protocol.startsWith("http") ? window.location.href : "");
+        const shareText = `${article.title}${article.source ? ` — ${article.source}` : ""}`;
+
+        if (navigator.share && shareUrl) {
+          try {
+            await navigator.share({ title: article.title, text: shareText, url: shareUrl });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+
+        const payload = shareUrl ? `${shareText}\n${shareUrl}` : shareText;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(payload);
+            showToast(dict.linkCopied, "success");
+            return;
+          }
+        } catch {}
+
+        try {
+          const temp = document.createElement("textarea");
+          temp.value = payload;
+          temp.setAttribute("readonly", "");
+          temp.style.position = "fixed";
+          temp.style.opacity = "0";
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          temp.remove();
+          showToast(dict.linkCopied, "success");
+        } catch {
+          showToast(dict.copyFailed, "error");
+        }
+      }
+
+      /* ===================== Status, Skeletons & Ticker ===================== */
+      function updateStatusStrip(list) {
+        const dict = I18N[state.lang];
+        const shownCount = list.length;
+        els.statusDot.className = "status-dot";
+
+        if (state.sourceMode === "loading") {
+          els.statusDot.classList.add("loading");
+          els.statusText.textContent = dict.statusLoading;
+          els.statusMeta.textContent = "";
+          return;
+        }
+        if (state.sourceMode === "updating") {
+          els.statusDot.classList.add("loading");
+          els.statusText.textContent = dict.statusUpdating;
+        } else if (state.sourceMode === "saved") {
+          els.statusText.textContent = dict.statusSaved;
+        } else if (state.sourceMode === "cached") {
+          els.statusDot.classList.add("cached");
+          els.statusText.textContent = dict.statusCached;
+        } else if (state.sourceMode === "demo") {
+          els.statusDot.classList.add("demo");
+          els.statusText.textContent = dict.statusDemo;
+        } else {
+          els.statusText.textContent = dict.statusLive;
+        }
+
+        const distinctSources = new Set(list.map((a) => a.source).filter(Boolean)).size;
+        const parts = [dict.articlesCount(shownCount)];
+        if (distinctSources > 1 && state.sourceMode !== "demo") {
+          parts.push(dict.sourcesCount(distinctSources));
+        }
+        if (state.lastUpdated && state.sourceMode !== "saved") {
+          parts.push(dict.updatedAt(formatClockTime(state.lastUpdated, state.lang)));
+        }
+        els.statusMeta.textContent = parts.join(" · ");
+      }
+
+      function renderSkeletons(count = 4) {
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i += 1) {
+          const card = document.createElement("div");
+          card.className = "skeleton-card";
+          card.setAttribute("aria-hidden", "true");
+          card.innerHTML =
+            `<div class="skeleton-img"></div>` +
+            `<div class="skeleton-body">` +
+            `<div class="skeleton-line short"></div>` +
+            `<div class="skeleton-line title"></div>` +
+            `<div class="skeleton-line med"></div>` +
+            `</div>`;
+          frag.appendChild(card);
+        }
+        els.newsContainer.replaceChildren(frag);
+      }
+
+      function renderTicker(articles) {
+        const items = (articles || []).filter((a) => a && a.title).slice(0, 8);
+        if (items.length === 0) {
+          els.tickerWrap.hidden = true;
+          els.tickerTrack.replaceChildren();
+          return;
+        }
+
+        const baseList = items.length < 5 ? [...items, ...items] : items;
+        const group1 = document.createElement("div");
+        group1.className = "ticker-group";
+        let totalChars = 0;
+
+        for (const art of baseList) {
+          const el = art.link && !art.isDemo ? document.createElement("a") : document.createElement("button");
+          el.className = "ticker-item";
+          el.textContent = art.title;
+          totalChars += art.title.length;
+
+          if (el.tagName === "A") {
+            el.href = art.link;
+            el.target = "_blank";
+            el.rel = "noopener noreferrer";
+          } else {
+            el.type = "button";
+            el.addEventListener("click", () => openModal(art));
+          }
+
+          const sep = document.createElement("span");
+          sep.className = "ticker-sep";
+          sep.textContent = "◆";
+          sep.setAttribute("aria-hidden", "true");
+          group1.append(el, sep);
+        }
+
+        const group2 = group1.cloneNode(true);
+        group2.setAttribute("aria-hidden", "true");
+        group2.querySelectorAll("button.ticker-item").forEach((btn, idx) => {
+          btn.tabIndex = -1;
+          btn.addEventListener("click", () => openModal(baseList[idx]));
+        });
+        group2.querySelectorAll("a.ticker-item").forEach((a) => { a.tabIndex = -1; });
+
+        els.tickerTrack.style.animationDuration = `${Math.max(24, Math.min(76, Math.round(totalChars * 0.22)))}s`;
+        els.tickerTrack.classList.toggle("paused", document.hidden);
+        els.tickerTrack.replaceChildren(group1, group2);
+        els.tickerWrap.hidden = false;
+      }
+
+      /* ===================== Cards Rendering ===================== */
+      function createNewsCard(article, isFeatured) {
+        const dict = I18N[state.lang];
+        const fallbackImg = getFallbackImage(article.category || state.category, state.lang);
+        const saved = isArticleSaved(article.id);
+
+        const card = document.createElement("article");
+        card.className = isFeatured ? "news-card featured" : "news-card";
+
+        const mediaWrap = document.createElement("div");
+        mediaWrap.className = "media-wrap";
+
+        const img = document.createElement("img");
+        img.className = "news-image";
+        img.src = article.image || fallbackImg;
+        img.alt = article.title;
+        img.loading = isFeatured ? "eager" : "lazy";
+        img.decoding = "async";
+        if ("fetchPriority" in img) img.fetchPriority = isFeatured ? "high" : "low";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", () => {
+          if (img.src !== fallbackImg) img.src = fallbackImg;
+        });
+        img.addEventListener("load", () => {
+          if (img.naturalWidth > 0 && img.naturalWidth < 60 && img.src !== fallbackImg) {
+            img.src = fallbackImg;
+          }
+        });
+        mediaWrap.appendChild(img);
+
+        if (isFeatured) {
+          const badge = document.createElement("span");
+          badge.className = "featured-badge";
+          badge.textContent = dict.featuredBadge;
+          mediaWrap.appendChild(badge);
+        }
+
+        if (article.isDemo) {
+          const demo = document.createElement("span");
+          demo.className = "demo-badge";
+          demo.textContent = dict.demoBadge;
+          mediaWrap.appendChild(demo);
+        }
+
+        const content = document.createElement("div");
+        content.className = "news-content";
+
+        const meta = document.createElement("div");
+        meta.className = "news-meta";
+
+        const metaSource = document.createElement("div");
+        metaSource.className = "news-meta-source";
+
+        const srcSpan = document.createElement("span");
+        srcSpan.className = "source-name";
+        srcSpan.textContent = article.source || dict.unknownSource;
+
+        const langBadge = document.createElement("span");
+        langBadge.className = "lang-badge";
+        langBadge.textContent = (article.lang || state.lang).toUpperCase();
+
+        metaSource.append(srcSpan, langBadge);
+
+        const timeEl = document.createElement("time");
+        timeEl.textContent = formatRelativeTime(article.timestamp, state.lang, article.isDemo);
+        if (article.timestamp && !article.isDemo) {
+          timeEl.dateTime = new Date(article.timestamp).toISOString();
+        }
+        meta.append(metaSource, timeEl);
+
+        const titleEl = document.createElement("h3");
+        titleEl.className = "news-title";
+        titleEl.textContent = article.title;
+        titleEl.addEventListener("click", () => openModal(article));
+
+        content.append(meta, titleEl);
+
+        if (article.description) {
+          const descEl = document.createElement("p");
+          descEl.className = "news-description";
+          descEl.textContent = article.description;
+          content.appendChild(descEl);
+        }
+
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+
+        if (article.link && !article.isDemo) {
+          const readLink = document.createElement("a");
+          readLink.className = "read-link";
+          readLink.href = article.link;
+          readLink.target = "_blank";
+          readLink.rel = "noopener noreferrer";
+          readLink.textContent = dict.readMore;
+          footer.appendChild(readLink);
+        } else {
+          const previewBtn = document.createElement("button");
+          previewBtn.type = "button";
+          previewBtn.className = "read-link";
+          previewBtn.textContent = dict.readMore;
+          previewBtn.addEventListener("click", () => openModal(article));
+          footer.appendChild(previewBtn);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const eyeBtn = document.createElement("button");
+        eyeBtn.type = "button";
+        eyeBtn.className = "card-action-btn";
+        eyeBtn.setAttribute("aria-label", dict.readMore);
+        eyeBtn.setAttribute("title", dict.readMore);
+        eyeBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.eye}</svg>`;
+        eyeBtn.addEventListener("click", () => openModal(article));
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = saved ? "card-action-btn saved" : "card-action-btn";
+        saveBtn.dataset.saveId = article.id;
+        saveBtn.setAttribute("aria-pressed", String(saved));
+        saveBtn.setAttribute("aria-label", saved ? dict.saved : dict.save);
+        saveBtn.setAttribute("title", saved ? dict.saved : dict.save);
+        saveBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.bookmark(saved)}</svg>`;
+        saveBtn.addEventListener("click", () => toggleSaveArticle(article));
+
+        const shareBtn = document.createElement("button");
+        shareBtn.type = "button";
+        shareBtn.className = "card-action-btn";
+        shareBtn.setAttribute("aria-label", dict.share);
+        shareBtn.setAttribute("title", dict.share);
+        shareBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.share}</svg>`;
+        shareBtn.addEventListener("click", () => shareArticle(article));
+
+        actions.append(eyeBtn, saveBtn, shareBtn);
+        footer.appendChild(actions);
+        content.appendChild(footer);
+        card.append(mediaWrap, content);
+        return card;
+      }
+
+      function renderArticles() {
+        const dict = I18N[state.lang];
+        const sourceList = state.category === "saved" ? state.savedArticles : state.articles;
+        const q = state.searchQuery.trim().toLowerCase();
+
+        const filtered = q
+          ? sourceList.filter((a) => `${a.title} ${a.description || ""} ${a.source}`.toLowerCase().includes(q))
+          : sourceList;
+
+        updateStatusStrip(filtered);
+
+        if (filtered.length === 0) {
+          const box = document.createElement("div");
+          box.className = "status-message";
+          const title = document.createElement("strong");
+          const desc = document.createElement("p");
+
+          if (q) {
+            title.textContent = dict.emptySearchTitle;
+            desc.textContent = dict.emptySearchDesc;
+            box.append(title, desc);
+          } else if (state.category === "saved") {
+            title.textContent = dict.emptySavedTitle;
+            desc.textContent = dict.emptySavedDesc;
+            box.append(title, desc);
+          } else {
+            title.textContent = dict.statusDemo;
+            const retryBtn = document.createElement("button");
+            retryBtn.type = "button";
+            retryBtn.className = "refresh-button";
+            retryBtn.textContent = dict.retry;
+            retryBtn.addEventListener("click", () => loadNews(true));
+            box.append(title, retryBtn);
+          }
+          els.newsContainer.replaceChildren(box);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach((article, idx) => {
+          frag.appendChild(createNewsCard(article, idx === 0 && !q && filtered.length >= 3));
+        });
+        els.newsContainer.replaceChildren(frag);
+      }
+
+      /* ===================== Modal Reader ===================== */
+      function openModal(article) {
+        if (!article) return;
+        const dict = I18N[state.lang];
+        const fallbackImg = getFallbackImage(article.category || state.category, state.lang);
+        state.modalArticle = article;
+        state.lastFocusedEl = document.activeElement;
+
+        els.modalImage.src = article.image || fallbackImg;
+        els.modalImage.alt = article.title;
+        els.modalImage.onerror = () => {
+          if (els.modalImage.src !== fallbackImg) els.modalImage.src = fallbackImg;
+        };
+
+        els.modalSource.textContent = article.source || dict.unknownSource;
+        els.modalLang.textContent = (article.lang || state.lang).toUpperCase();
+        els.modalDate.textContent = formatRelativeTime(article.timestamp, state.lang, article.isDemo);
+        els.modalTitle.textContent = article.title;
+        els.modalDescription.textContent = article.description || dict.previewFallbackDesc;
+
+        if (article.link && !article.isDemo) {
+          els.modalReadLink.href = article.link;
+          els.modalReadLink.hidden = false;
+        } else {
+          els.modalReadLink.hidden = true;
+        }
+
+        syncModalSaveButton(article.id);
+        els.articleModal.hidden = false;
+        document.body.style.overflow = "hidden";
+        els.modalClose.focus();
+      }
+
+      function closeModal() {
+        if (els.articleModal.hidden) return;
+        els.articleModal.hidden = true;
+        state.modalArticle = null;
+        document.body.style.overflow = "";
+        if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function") {
+          state.lastFocusedEl.focus();
+        }
+      }
+
+      /* ===================== Progressive Streaming Loader ===================== */
+      function setLoadingState(isLoading) {
+        const dict = I18N[state.lang];
+        els.refreshButton.disabled = isLoading;
+        els.refreshButton.classList.toggle("loading", isLoading);
+        els.refreshButtonText.textContent = isLoading ? dict.refreshing : dict.refresh;
+      }
+
+      async function loadNews(forceRefresh = false) {
+        if (state.category === "saved") {
+          if (state.activeController) state.activeController.abort();
+          state.sourceMode = "saved";
+          setLoadingState(false);
+          updateActionButtonsVisibility();
+          renderArticles();
+          return;
+        }
+
+        const lang = state.lang;
+        const category = state.category;
+        const memKey = `${lang}_${category}`;
+        const cacheKey = `${STORAGE_KEYS.cachePrefix}${memKey}`;
+        const cached = memoryCache.get(memKey) || storage.get(cacheKey, null);
+        if (cached && !memoryCache.has(memKey)) memoryCache.set(memKey, cached);
+
+        if (state.activeController) state.activeController.abort();
+        const requestId = ++state.activeRequestId;
+        const controller = new AbortController();
+        state.activeController = controller;
+
+        updateActionButtonsVisibility();
+
+        const hasValidCache = cached && Array.isArray(cached.articles) && cached.articles.length > 0;
+        const isFresh = hasValidCache && Date.now() - cached.timestamp < CACHE_TTL_MS;
+
+        // عرض الكاش فورًا (0ms) بدون إظهار شاشات الانتظار
+        if (hasValidCache && !forceRefresh) {
+          state.articles = cached.articles;
+          state.lastUpdated = cached.timestamp;
+          state.sourceMode = isFresh ? "live" : "updating";
+          renderTicker(cached.articles);
+          renderArticles();
+          if (isFresh) {
+            setLoadingState(false);
+            return;
+          }
+        } else if (!hasValidCache) {
+          // إخفاء شريط الأخبار القديم حتى لا تظهر عناوين قسم سابق
+          renderTicker([]);
+          state.sourceMode = "loading";
+          updateStatusStrip([]);
+          renderSkeletons(4);
+        }
+
+        setLoadingState(true);
+
+        const feeds = (FEEDS[lang] && FEEDS[lang][category]) || [];
+        const accumulated = [];
+        let renderedLive = false;
+        let flushTimer = null;
+
+        const flushStream = (isFinal = false) => {
+          if (requestId !== state.activeRequestId) return;
+          window.clearTimeout(flushTimer);
+          flushTimer = null;
+
+          if (accumulated.length > 0) {
+            const mixed = mixAndSortArticles(accumulated);
+            state.articles = mixed;
+            state.lastUpdated = Date.now();
+            state.sourceMode = isFinal ? "live" : "updating";
+            renderedLive = true;
+            renderTicker(mixed);
+            renderArticles();
+
+            if (isFinal) {
+              const payload = { timestamp: state.lastUpdated, articles: mixed };
+              memoryCache.set(memKey, payload);
+              storage.set(cacheKey, payload);
+              checkAndNotifyNewHeadline(mixed, lang, category);
+            }
+          }
+        };
+
+        try {
+          await Promise.allSettled(
+            feeds.map((feed) =>
+              fetchFeedFast(feed, category, controller.signal)
+                .then((items) => {
+                  if (requestId !== state.activeRequestId || !items.length) return;
+                  accumulated.push(...items);
+                  if (!renderedLive) {
+                    // أول مصدر يصل يظهر فورًا للمستخدم
+                    flushStream(false);
+                  } else if (!flushTimer) {
+                    flushTimer = window.setTimeout(() => flushStream(false), 140);
+                  }
+                })
+                .catch(() => {})
+            )
+          );
+        } finally {
+          window.clearTimeout(flushTimer);
+          if (requestId === state.activeRequestId) setLoadingState(false);
+        }
+
+        if (requestId !== state.activeRequestId) return;
+
+        if (accumulated.length > 0) {
+          flushStream(true);
+          return;
+        }
+
+        if (hasValidCache) {
+          state.articles = cached.articles;
+          state.lastUpdated = cached.timestamp || 0;
+          state.sourceMode = "cached";
+          renderTicker(cached.articles);
+          renderArticles();
+          return;
+        }
+
+        const demoItems = buildDemoArticles(lang, category);
+        state.articles = demoItems;
+        state.lastUpdated = Date.now();
+        state.sourceMode = "demo";
+        renderTicker(demoItems);
+        renderArticles();
+      }
+
+      /* ===================== Notifications ===================== */
+      function checkAndNotifyNewHeadline(articles, lang, category) {
+        if (!state.notifyEnabled || !("Notification" in window) || Notification.permission !== "granted") return;
+        const top = articles.find((a) => !a.isDemo);
+        if (!top) return;
+
+        const key = `${STORAGE_KEYS.lastSeen}_${lang}_${category}`;
+        const prevId = storage.get(key, null);
+        storage.set(key, top.id);
+
+        if (prevId && prevId !== top.id) {
+          try {
+            const notif = new Notification(`${I18N[lang].appName} — ${I18N[lang].categories[category]}`, {
+              body: top.title,
+              tag: `labarkouh-${category}`
+            });
+            notif.onclick = () => {
+              window.focus();
+              if (top.link) window.open(top.link, "_blank", "noopener,noreferrer");
+              notif.close();
+            };
+          } catch {}
+        }
+      }
+
+      async function handleNotifyClick() {
+        const dict = I18N[state.lang];
+        if (!("Notification" in window)) {
+          showToast(dict.notifyUnsupported, "error");
+          return;
+        }
+        if (Notification.permission === "granted" && state.notifyEnabled) {
+          state.notifyEnabled = false;
+          storage.set(STORAGE_KEYS.notify, false);
+          updateNotifyButtonUI();
+          stopNotificationPolling();
+          showToast(dict.notifyOffToast);
+          return;
+        }
+        if (Notification.permission === "denied") {
+          showToast(dict.notifyDenied, "error");
+          return;
+        }
+        try {
+          const permission = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+          if (permission === "granted") {
+            state.notifyEnabled = true;
+            storage.set(STORAGE_KEYS.notify, true);
+            updateNotifyButtonUI();
+            startNotificationPolling();
+            showToast(dict.notifyOnToast, "success");
+            try { new Notification(dict.notifyWelcomeTitle, { body: dict.notifyWelcomeBody }); } catch {}
+          } else {
+            showToast(dict.notifyDenied, "error");
+          }
+        } catch {
+          showToast(dict.notifyUnsupported, "error");
+        }
+      }
+
+      function startNotificationPolling() {
+        stopNotificationPolling();
+        state.pollTimer = window.setInterval(async () => {
+          if (document.hidden || !navigator.onLine || !state.notifyEnabled) return;
+          if (!("Notification" in window) || Notification.permission !== "granted") return;
+          const cat = state.category === "saved" ? "chad" : state.category;
+          const feeds = (FEEDS[state.lang] && FEEDS[state.lang][cat]) || [];
+          const settled = await Promise.allSettled(feeds.slice(0, 2).map((f) => fetchFeedFast(f, cat, null)));
+          const all = [];
+          for (const r of settled) if (r.status === "fulfilled") all.push(...r.value);
+          if (all.length > 0) checkAndNotifyNewHeadline(mixAndSortArticles(all), state.lang, cat);
+        }, POLL_INTERVAL_MS);
+      }
+
+      function stopNotificationPolling() {
+        if (state.pollTimer) {
+          window.clearInterval(state.pollTimer);
+          state.pollTimer = null;
+        }
+      }
+
+      /* ===================== Event Bindings ===================== */
+      function initEvents() {
+        els.themeToggle.addEventListener("click", () => {
+          applyTheme(state.theme === "dark" ? "light" : "dark");
+        });
+
+        els.notifyButton.addEventListener("click", handleNotifyClick);
+
+        els.languageSelect.addEventListener("change", (e) => {
+          const nextLang = e.target.value;
+          if (!I18N[nextLang] || nextLang === state.lang) return;
+          state.lang = nextLang;
+          storage.set(STORAGE_KEYS.lang, nextLang);
+          state.searchQuery = "";
+          els.searchInput.value = "";
+          els.searchClear.hidden = true;
+          applyTranslations();
+          loadNews(false);
+        });
+
+        els.categories.addEventListener("click", (e) => {
+          const btn = e.target.closest(".category-button");
+          if (!btn) return;
+          const cat = btn.dataset.category;
+          if (!cat || cat === state.category) return;
+          state.category = cat;
+          els.categories.querySelectorAll(".category-button").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          els.sectionTitle.textContent = I18N[state.lang].sectionTitles[cat] || I18N[state.lang].sectionTitles.chad;
+          loadNews(false);
+        });
+
+        els.refreshButton.addEventListener("click", () => loadNews(true));
+
+        els.clearSavedButton.addEventListener("click", () => {
+          const dict = I18N[state.lang];
+          if (!state.clearConfirming) {
+            state.clearConfirming = true;
+            els.clearSavedButton.classList.add("confirming");
+            els.clearSavedButton.textContent = dict.clearSavedConfirmBtn;
+            state.clearConfirmTimer = window.setTimeout(resetClearConfirm, 3500);
+            return;
+          }
+          resetClearConfirm();
+          state.savedArticles = [];
+          storage.set(STORAGE_KEYS.saved, []);
+          updateSavedBadge();
+          updateActionButtonsVisibility();
+          renderArticles();
+          showToast(dict.clearSavedConfirm);
+        });
+
+        let searchDebounce = null;
+        els.searchInput.addEventListener("input", (e) => {
+          const val = e.target.value;
+          els.searchClear.hidden = val.length === 0;
+          window.clearTimeout(searchDebounce);
+          searchDebounce = window.setTimeout(() => {
+            state.searchQuery = val;
+            renderArticles();
+          }, 120);
+        });
+
+        els.searchClear.addEventListener("click", () => {
+          els.searchInput.value = "";
+          state.searchQuery = "";
+          els.searchClear.hidden = true;
+          els.searchInput.focus();
+          renderArticles();
+        });
+
+        els.modalClose.addEventListener("click", closeModal);
+        els.articleModal.addEventListener("click", (e) => {
+          if (e.target === els.articleModal) closeModal();
+        });
+        els.modalSaveBtn.addEventListener("click", () => {
+          if (state.modalArticle) toggleSaveArticle(state.modalArticle);
+        });
+        els.modalShareBtn.addEventListener("click", () => {
+          if (state.modalArticle) shareArticle(state.modalArticle);
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeModal();
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          els.tickerTrack.classList.toggle("paused", document.hidden);
+        });
+
+        let ticking = false;
+        window.addEventListener("scroll", () => {
+          if (ticking) return;
+          ticking = true;
+          window.requestAnimationFrame(() => {
+            els.scrollTopBtn.classList.toggle("visible", window.scrollY > 360);
+            ticking = false;
+          });
+        }, { passive: true });
+
+        els.scrollTopBtn.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        window.addEventListener("offline", () => showToast(I18N[state.lang].statusOffline, "error"));
+        window.addEventListener("online", () => {
+          showToast(I18N[state.lang].statusOnline, "success");
+          if (state.category !== "saved") loadNews(true);
+        });
+
+        window.addEventListener("beforeunload", stopNotificationPolling);
+      }
+
+      /* ===================== Bootstrap ===================== */
+      storage.cleanupOldCaches();
+      els.currentYear.textContent = String(new Date().getFullYear());
+      applyTranslations();
+      initEvents();
+      if (state.notifyEnabled && "Notification" in window && Notification.permission === "granted") {
+        startNotificationPolling();
+      }
+      loadNews(false);
+    })();
+  </script>
+</body>
+</html>
