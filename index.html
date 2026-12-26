@@ -17,11 +17,13 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://api.allorigins.win" crossorigin />
+  <link rel="preconnect" href="https://api.rss2json.com" crossorigin />
+  <link rel="preconnect" href="https://wsrv.nl" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      /* Chad flag inspired: Blue · Yellow · Red */
       --chad-blue: #002664;
       --chad-blue-light: #003a8c;
       --chad-yellow: #FECB00;
@@ -40,7 +42,7 @@
       --border: #e2e8f0;
       --nav-bg: rgba(255, 255, 255, 0.94);
       --skeleton-base: #e2e8f0;
-      --skeleton-shine: rgba(255, 255, 255, 0.58);
+      --skeleton-shine: rgba(255, 255, 255, 0.55);
       --shadow: 0 4px 20px rgba(0, 38, 100, 0.06);
       --shadow-hover: 0 14px 32px rgba(0, 38, 100, 0.14);
       --radius: 16px;
@@ -69,21 +71,22 @@
       --shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.5);
     }
 
-    /* Fix: Ensure hidden attribute always wins over author display rules */
-    [hidden] {
-      display: none !important;
-    }
-
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
+    /* إصلاح جذري لضمان عمل سمة hidden على جميع الأزرار والعناصر */
+    [hidden] {
+      display: none !important;
+    }
+
     html {
       scroll-behavior: smooth;
       scroll-padding-top: 76px;
       -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
     }
 
     body {
@@ -95,28 +98,14 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
+      overflow-x: clip;
       transition: background var(--transition), color var(--transition);
     }
 
-    button, select, input {
-      font-family: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-      color: inherit;
-    }
-
-    a {
-      color: inherit;
-    }
-
-    img {
-      max-width: 100%;
-    }
+    button, select, input { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    a { color: inherit; }
+    img { max-width: 100%; }
 
     .sr-only {
       position: absolute;
@@ -156,7 +145,7 @@
     .header-content,
     .main-content,
     .categories {
-      width: min(1160px, 100%);
+      width: min(1180px, 100%);
       margin-inline: auto;
     }
 
@@ -177,7 +166,7 @@
       color: var(--chad-yellow);
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 1.6px;
+      letter-spacing: 1.5px;
       margin-bottom: 5px;
       text-transform: uppercase;
     }
@@ -199,7 +188,7 @@
     }
 
     .brand-title {
-      font-size: clamp(25px, 5vw, 38px);
+      font-size: clamp(26px, 5vw, 38px);
       font-weight: 900;
       letter-spacing: -0.02em;
       line-height: 1.15;
@@ -256,7 +245,7 @@
     .language-select {
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 10px;
-      padding: 8px 14px;
+      padding: 9px 14px;
       height: 42px;
       background: rgba(255, 255, 255, 0.09);
       color: #ffffff;
@@ -307,11 +296,6 @@
       border-color: rgba(34, 197, 94, 0.5);
     }
 
-    .notify-btn.enabled:hover {
-      background: rgba(34, 197, 94, 0.36);
-      color: #ffffff;
-    }
-
     /* ========== Breaking News Ticker ========== */
     .ticker-wrap {
       display: flex;
@@ -354,7 +338,7 @@
       align-items: center;
       width: max-content;
       white-space: nowrap;
-      animation: ticker-scroll 40s linear infinite;
+      animation: ticker-scroll 38s linear infinite;
       will-change: transform;
     }
 
@@ -365,7 +349,8 @@
     }
 
     .ticker-wrap:hover .ticker-track,
-    .ticker-wrap:focus-within .ticker-track {
+    .ticker-wrap:focus-within .ticker-track,
+    .ticker-wrap:active .ticker-track {
       animation-play-state: paused;
     }
 
@@ -387,7 +372,7 @@
       padding: 0 18px;
       color: var(--chad-yellow);
       opacity: 0.85;
-      font-size: 11px;
+      font-size: 12px;
       user-select: none;
     }
 
@@ -418,7 +403,7 @@
     }
 
     .categories {
-      padding: 12px 16px;
+      padding: 11px 16px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -427,9 +412,7 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    .categories::-webkit-scrollbar {
-      display: none;
-    }
+    .categories::-webkit-scrollbar { display: none; }
 
     .category-button {
       display: inline-flex;
@@ -455,7 +438,7 @@
     .category-button.active {
       background: var(--chad-blue);
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(0, 38, 100, 0.3);
+      box-shadow: 0 4px 14px rgba(0, 38, 100, 0.28);
     }
 
     [data-theme="dark"] .category-button.active {
@@ -484,9 +467,7 @@
       line-height: 1;
     }
 
-    .count-badge:empty {
-      display: none;
-    }
+    .count-badge:empty { display: none; }
 
     /* ========== Main ========== */
     .main-content {
@@ -595,7 +576,7 @@
       border-radius: 10px;
       background: var(--chad-blue);
       color: #ffffff;
-      padding: 0 16px;
+      padding: 0 15px;
       font-weight: 700;
       font-size: 13.5px;
       transition: background var(--transition), transform var(--transition);
@@ -606,13 +587,8 @@
       flex-shrink: 0;
     }
 
-    .clear-saved-button {
-      background: var(--chad-red);
-    }
-
-    .clear-saved-button:hover {
-      background: var(--primary-hover);
-    }
+    .clear-saved-button { background: var(--chad-red); }
+    .clear-saved-button:hover { background: var(--primary-hover); }
 
     .refresh-button:hover:not(:disabled) {
       background: #001a44;
@@ -620,25 +596,12 @@
     }
 
     .refresh-button:disabled {
-      opacity: 0.68;
+      opacity: 0.65;
       cursor: not-allowed;
     }
 
-    .refresh-button:focus-visible,
-    .clear-saved-button:focus-visible {
-      outline: 2px solid var(--primary);
-      outline-offset: 2px;
-    }
-
-    .refresh-button svg {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
-    }
-
-    .refresh-button.loading svg {
-      animation: spin 0.85s linear infinite;
-    }
+    .refresh-button svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .refresh-button.loading svg { animation: spin 0.85s linear infinite; }
 
     @keyframes spin {
       to { transform: rotate(360deg); }
@@ -652,7 +615,7 @@
       flex-wrap: wrap;
       gap: 8px 14px;
       padding: 9px 14px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -678,86 +641,93 @@
 
     .status-dot.cached { background: var(--badge-warn); }
     .status-dot.demo { background: var(--badge-demo); }
-    .status-dot.loading { background: #3b82f6; animation: pulseBlue 1.4s infinite; }
-
-    @keyframes pulseBlue {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
+    .status-dot.loading {
+      background: #3b82f6;
+      animation: pulse-dot 1.1s ease-in-out infinite;
     }
 
-    /* ========== Source & Language Filter Bar ========== */
-    .filter-bar {
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* ========== Source Filter Bar & Local Chad Toggle ========== */
+    .filter-toolbar {
       display: flex;
       align-items: center;
       gap: 8px;
       overflow-x: auto;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
-      padding: 2px 2px 6px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      padding-bottom: 2px;
     }
 
-    .filter-bar::-webkit-scrollbar {
-      display: none;
-    }
+    .filter-toolbar::-webkit-scrollbar { display: none; }
 
-    .filter-chip {
+    .source-chip,
+    .mix-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       padding: 5px 12px;
       border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
       font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
-      background: var(--surface);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
       transition: all var(--transition);
     }
 
-    .filter-chip:hover {
-      background: var(--surface-muted);
+    .source-chip:hover,
+    .mix-toggle:hover {
+      border-color: var(--chad-blue);
       color: var(--text);
     }
 
-    .filter-chip.active {
+    .source-chip.active {
       background: var(--chad-blue);
-      color: #ffffff;
       border-color: var(--chad-blue);
+      color: #ffffff;
     }
 
-    [data-theme="dark"] .filter-chip.active {
+    [data-theme="dark"] .source-chip.active {
       background: var(--chad-yellow);
-      color: #0b1220;
       border-color: var(--chad-yellow);
+      color: #0b1220;
     }
 
-    .filter-chip .chip-count {
-      font-size: 10.5px;
-      opacity: 0.72;
-      font-weight: 800;
+    .mix-toggle {
+      border-style: dashed;
+      border-color: var(--chad-blue-light);
+      color: var(--accent-text);
     }
 
-    .filter-sep {
-      width: 1px;
-      height: 18px;
-      background: var(--border);
-      flex-shrink: 0;
-      margin-inline: 2px;
+    .mix-toggle.active {
+      border-style: solid;
+      background: rgba(254, 203, 0, 0.22);
+      border-color: #d9a700;
+      color: #6b4f00;
+    }
+
+    [data-theme="dark"] .mix-toggle.active {
+      background: rgba(254, 203, 0, 0.18);
+      border-color: var(--chad-yellow);
+      color: var(--chad-yellow);
     }
 
     /* ========== News Grid ========== */
     .news-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
+      gap: 22px;
     }
 
     .news-card {
       overflow: hidden;
-      min-width: 0;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -765,6 +735,7 @@
       transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     .news-card:hover {
@@ -777,7 +748,8 @@
       position: relative;
       overflow: hidden;
       background: var(--skeleton-base);
-      height: 196px;
+      aspect-ratio: 16 / 9;
+      width: 100%;
       flex-shrink: 0;
     }
 
@@ -786,107 +758,11 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.35s ease;
+      transition: transform 0.35s ease, opacity 0.25s ease;
     }
 
     .news-card:hover .news-image {
       transform: scale(1.035);
-    }
-
-    /* Rich editorial cover when no real photo is provided by the RSS feed */
-    .editorial-cover {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 18px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      color: #ffffff;
-    }
-
-    .editorial-cover::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        radial-gradient(circle at 85% 20%, rgba(254, 203, 0, 0.16), transparent 46%),
-        radial-gradient(circle at 12% 90%, rgba(198, 12, 48, 0.22), transparent 50%),
-        repeating-linear-gradient(135deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 16px);
-      pointer-events: none;
-    }
-
-    .editorial-cover::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      bottom: 0;
-      height: 4px;
-      background: linear-gradient(90deg, var(--chad-blue) 0% 33.33%, var(--chad-yellow) 33.33% 66.66%, var(--chad-red) 66.66% 100%);
-    }
-
-    .editorial-cover.cat-chad { background: linear-gradient(145deg, #002664, #0d3f8f); }
-    .editorial-cover.cat-africa { background: linear-gradient(145deg, #0b3b2e, #115e59); }
-    .editorial-cover.cat-world { background: linear-gradient(145deg, #1e293b, #0f172a); }
-    .editorial-cover.cat-sports { background: linear-gradient(145deg, #7f1d1d, #991b1b); }
-    .editorial-cover.cat-saved { background: linear-gradient(145deg, #1e1b4b, #312e81); }
-
-    .editorial-logo {
-      position: relative;
-      z-index: 1;
-      width: 54px;
-      height: 54px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.94);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .editorial-logo img {
-      width: 34px;
-      height: 34px;
-      object-fit: contain;
-      display: block;
-    }
-
-    .editorial-monogram {
-      font-size: 23px;
-      font-weight: 900;
-      color: var(--chad-blue);
-      line-height: 1;
-    }
-
-    .editorial-source {
-      position: relative;
-      z-index: 1;
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--chad-yellow);
-      max-width: 92%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-    }
-
-    .editorial-tag {
-      position: relative;
-      z-index: 1;
-      font-size: 11px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.85);
-      background: rgba(0, 0, 0, 0.26);
-      padding: 2px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .featured-badge {
@@ -895,16 +771,14 @@
       inset-inline-start: 10px;
       z-index: 2;
       max-width: calc(100% - 20px);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
       background: var(--chad-yellow);
       color: var(--chad-blue);
       font-size: 11px;
       font-weight: 900;
-      padding: 4px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+      pointer-events: none;
     }
 
     .demo-badge {
@@ -912,12 +786,13 @@
       top: 10px;
       inset-inline-end: 10px;
       z-index: 2;
-      background: rgba(198, 12, 48, 0.94);
+      background: rgba(198, 12, 48, 0.92);
       color: #ffffff;
       font-size: 10.5px;
       font-weight: 800;
       padding: 3px 9px;
       border-radius: 999px;
+      pointer-events: none;
     }
 
     .news-content {
@@ -928,27 +803,27 @@
       min-width: 0;
     }
 
-    /* Fix: Source shrinks smoothly with ellipsis while timestamp NEVER clips */
+    /* منع تزاحم أو قصّ التاريخ النسبي بجانب اسم المصدر */
     .news-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       color: var(--gray);
-      font-size: 11.5px;
+      font-size: 12px;
       margin-bottom: 9px;
+      flex-wrap: nowrap;
       min-width: 0;
     }
 
     .news-meta-source {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       font-weight: 800;
       color: var(--accent-text);
       min-width: 0;
-      flex: 1 1 auto;
-      overflow: hidden;
+      flex: 1;
     }
 
     .source-name {
@@ -968,24 +843,16 @@
       color: var(--gray);
       letter-spacing: 0.3px;
       flex-shrink: 0;
-      border: 1px solid var(--border);
     }
 
-    .lang-badge.is-fr { color: #1d4ed8; background: rgba(37, 99, 235, 0.08); border-color: rgba(37, 99, 235, 0.2); }
-    .lang-badge.is-en { color: #0f766e; background: rgba(15, 118, 110, 0.08); border-color: rgba(15, 118, 110, 0.2); }
-    [data-theme="dark"] .lang-badge.is-fr { color: #93c5fd; }
-    [data-theme="dark"] .lang-badge.is-en { color: #5eead4; }
-
     .news-time {
-      flex: 0 0 auto;
       white-space: nowrap;
+      flex-shrink: 0;
       font-size: 11.5px;
       font-weight: 600;
       color: var(--gray);
-      background: var(--surface-muted);
-      padding: 2px 7px;
-      border-radius: 6px;
-      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      unicode-bidi: isolate;
     }
 
     .news-title {
@@ -1000,11 +867,12 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
       cursor: pointer;
-      word-break: break-word;
     }
 
-    .news-title:hover {
+    .news-title:hover,
+    .news-title:focus-visible {
       color: var(--accent-text);
+      outline: none;
     }
 
     .news-description {
@@ -1017,7 +885,6 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
       flex: 1;
-      word-break: break-word;
     }
 
     .card-footer {
@@ -1046,11 +913,7 @@
     .read-link:hover { color: var(--primary-hover); }
     [data-theme="dark"] .read-link:hover { color: #ff94a7; }
 
-    .read-link::after {
-      content: "→";
-      transition: transform var(--transition);
-    }
-
+    .read-link::after { content: "→"; transition: transform var(--transition); }
     [dir="rtl"] .read-link::after { content: "←"; }
     .read-link:hover::after { transform: translateX(3px); }
     [dir="rtl"] .read-link:hover::after { transform: translateX(-3px); }
@@ -1058,13 +921,13 @@
     .card-actions {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .card-action-btn {
-      width: 33px;
-      height: 33px;
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
       display: inline-flex;
       align-items: center;
@@ -1085,35 +948,36 @@
     }
 
     [data-theme="dark"] .card-action-btn.saved { color: var(--chad-yellow); }
-    .card-action-btn svg { width: 15px; height: 15px; }
+    .card-action-btn svg { width: 16px; height: 16px; }
 
-    /* Featured Card (Desktop) */
-    @media (min-width: 961px) {
+    /* Featured Hero Card on Tablet & Desktop */
+    @media (min-width: 720px) {
       .news-card.featured {
         grid-column: 1 / -1;
         display: grid;
-        grid-template-columns: 1.2fr 1fr;
+        grid-template-columns: 1.15fr 1fr;
       }
 
       .news-card.featured .media-wrap {
+        aspect-ratio: auto;
+        min-height: 290px;
         height: 100%;
-        min-height: 310px;
       }
 
       .news-card.featured .news-content {
-        padding: 26px 28px;
+        padding: 24px 26px;
         justify-content: center;
       }
 
       .news-card.featured .news-title {
-        font-size: 24px;
+        font-size: clamp(20px, 2.4vw, 25px);
         line-height: 1.38;
         -webkit-line-clamp: 4;
         line-clamp: 4;
       }
 
       .news-card.featured .news-description {
-        font-size: 15px;
+        font-size: 14.5px;
         -webkit-line-clamp: 4;
         line-clamp: 4;
       }
@@ -1125,7 +989,7 @@
       background: var(--surface);
       color: var(--gray);
       border-radius: var(--radius);
-      padding: 50px 22px;
+      padding: 48px 22px;
       grid-column: 1 / -1;
       border: 1px dashed var(--border);
       font-size: 15px;
@@ -1135,10 +999,7 @@
       gap: 12px;
     }
 
-    .status-message strong {
-      color: var(--text);
-      font-size: 18px;
-    }
+    .status-message strong { color: var(--text); font-size: 18px; }
 
     /* ========== Skeleton ========== */
     .skeleton-card {
@@ -1151,7 +1012,7 @@
     }
 
     .skeleton-img {
-      height: 196px;
+      aspect-ratio: 16 / 9;
       background: var(--skeleton-base);
     }
 
@@ -1178,7 +1039,7 @@
       position: absolute;
       inset: 0;
       background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
-      animation: shimmer 1.25s infinite;
+      animation: shimmer 1.3s infinite;
     }
 
     @keyframes shimmer {
@@ -1197,7 +1058,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px;
     }
 
     .modal-dialog {
@@ -1226,7 +1087,7 @@
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.62);
       color: #ffffff;
       font-size: 22px;
       display: inline-flex;
@@ -1237,42 +1098,34 @@
 
     .modal-close:hover { background: rgba(0, 0, 0, 0.85); }
 
-    .modal-media {
-      width: 100%;
-      height: 260px;
-      background: var(--skeleton-base);
-      overflow: hidden;
-    }
-
     .modal-image {
       width: 100%;
-      height: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 320px;
       object-fit: cover;
       display: block;
+      background: var(--skeleton-base);
     }
 
-    .modal-body { padding: 20px 22px 24px; }
+    .modal-body { padding: 20px 24px 24px; }
 
     .modal-meta {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       flex-wrap: wrap;
       font-size: 13px;
       color: var(--gray);
       margin-bottom: 11px;
     }
 
-    .modal-source {
-      font-weight: 800;
-      color: var(--accent-text);
-    }
+    .modal-source { font-weight: 800; color: var(--accent-text); }
 
     .modal-title {
       font-size: clamp(19px, 3vw, 24px);
-      line-height: 1.4;
+      line-height: 1.42;
       font-weight: 900;
-      margin-bottom: 13px;
+      margin-bottom: 12px;
     }
 
     .modal-description {
@@ -1344,7 +1197,12 @@
       transition: opacity 0.2s ease, transform 0.2s ease, background var(--transition);
     }
 
-    .scroll-top.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .scroll-top.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
     .scroll-top:hover { background: var(--chad-red); }
 
     /* ========== Toasts ========== */
@@ -1384,7 +1242,7 @@
     .footer {
       margin-top: auto;
       background: var(--chad-blue);
-      color: rgba(255, 255, 255, 0.78);
+      color: rgba(255, 255, 255, 0.8);
       text-align: center;
       padding: 24px 16px;
       font-size: 13.5px;
@@ -1398,14 +1256,6 @@
       .news-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 16px;
-      }
-
-      .news-content {
-        padding: 13px 14px 14px;
-      }
-
-      .media-wrap {
-        height: 176px;
       }
     }
 
@@ -1430,13 +1280,16 @@
 
       .news-grid {
         grid-template-columns: 1fr;
-        gap: 16px;
+        gap: 15px;
       }
 
-      .media-wrap { height: 200px; }
-      .ticker-label { margin-inline-start: 12px; font-size: 10px; padding: 4px 10px; }
-      .modal-media { height: 205px; }
-      .modal-body { padding: 17px; }
+      .ticker-label {
+        margin-inline-start: 12px;
+        font-size: 10px;
+        padding: 4px 10px;
+      }
+
+      .modal-body { padding: 18px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1552,8 +1405,8 @@
       <div id="statusMeta"></div>
     </div>
 
-    <!-- شريط التصفية حسب اللغة والمصدر -->
-    <div class="filter-bar" id="filterBar" hidden aria-label="تصفية حسب المصدر"></div>
+    <!-- شريط تصفية المصادر وخيار دمج الصحافة التشادية المحلية -->
+    <div class="filter-toolbar" id="filterToolbar" hidden></div>
 
     <section id="newsContainer" class="news-grid" aria-live="polite"></section>
   </main>
@@ -1566,12 +1419,12 @@
   <div class="modal-backdrop" id="articleModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-dialog">
       <button type="button" class="modal-close" id="modalClose" aria-label="إغلاق">&times;</button>
-      <div class="modal-media" id="modalMedia"></div>
+      <img id="modalImage" class="modal-image" alt="" referrerpolicy="no-referrer" />
       <div class="modal-body">
         <div class="modal-meta">
           <span class="modal-source" id="modalSource"></span>
           <span class="lang-badge" id="modalLang"></span>
-          <time id="modalDate"></time>
+          <span id="modalDate"></span>
         </div>
         <h3 class="modal-title" id="modalTitle"></h3>
         <p class="modal-description" id="modalDescription"></p>
@@ -1621,1178 +1474,8 @@
 
       /* ===================== Constants & Storage ===================== */
       const STORAGE_KEYS = {
-        lang: "labarkouh_lang_v3",
-        theme: "labarkouh_theme_v3",
-        notify: "labarkouh_notify_v3",
-        saved: "labarkouh_saved_v3",
-        lastSeen: "labarkouh_last_seen_v3",
-        cachePrefix: "labarkouh_cache_v3_"
-      };
-
-      const CACHE_TTL_MS = 6 * 60 * 1000;      // تحديث بالخلفية بعد 6 دقائق
-      const POLL_INTERVAL_MS = 5 * 60 * 1000;  // فحص الإشعارات كل 5 دقائق
-      const PROXY_TIMEOUT_MS = 4500;           // مهلة سريعة لكل وسيط
-      const HEDGE_DELAY_1_MS = 1600;           // تشغيل الوسيط الثاني عند التأخر
-      const HEDGE_DELAY_2_MS = 3100;           // تشغيل الوسيط الثالث عند التأخر
-      const MAX_LOAD_MS = 9000;                // سقف زمني عام لإيقاف زر التحميل
-      const MAX_ARTICLES = 36;
-      const MAX_PER_SOURCE = 9;
-      const MAX_SAVED = 100;
-
-      const memoryCache = new Map();
-
-      const storage = {
-        get(key, fallback = null) {
-          try {
-            const raw = window.localStorage.getItem(key);
-            return raw !== null ? JSON.parse(raw) : fallback;
-          } catch {
-            return fallback;
-          }
-        },
-        set(key, value) {
-          try {
-            window.localStorage.setItem(key, JSON.stringify(value));
-          } catch {
-            /* قد يكون التخزين ممتلئًا أو مقيدًا */
-          }
-        }
-      };
-
-      /* ===================== Localization ===================== */
-      const I18N = {
-        ar: {
-          dir: "rtl",
-          pageTitle: "لاباركوه نيوز | Labarkouh News",
-          appName: "لاباركوه نيوز",
-          appDescription: "أخبار تشاد وأفريقيا والعالم والرياضة من مصادر متعددة",
-          liveLabel: "بث مباشر للأخبار",
-          tickerLabel: "عاجل",
-          tickerAria: "شريط الأخبار العاجلة",
-          navAria: "أقسام الأخبار",
-          langAria: "اختر اللغة",
-          filterAria: "تصفية الأخبار حسب اللغة والمصدر",
-          allFilter: "الكل",
-          notifyEnable: "تفعيل الإشعارات",
-          notifyEnabled: "الإشعارات مفعّلة",
-          notifyUnsupported: "متصفحك لا يدعم إشعارات سطح المكتب في هذا الوضع.",
-          notifyDenied: "تم حظر الإشعارات من المتصفح. يمكنك تفعيلها من إعدادات الموقع.",
-          notifyOnToast: "تم تفعيل إشعارات الأخبار العاجلة بنجاح.",
-          notifyOffToast: "تم إيقاف إشعارات الأخبار.",
-          notifyWelcomeTitle: "لاباركوه نيوز",
-          notifyWelcomeBody: "ستصلك تنبيهات عند توفر أخبار جديدة.",
-          themeToDark: "تفعيل الوضع الليلي",
-          themeToLight: "تفعيل الوضع النهاري",
-          refresh: "تحديث",
-          refreshing: "جارٍ التحديث...",
-          clearSaved: "مسح الكل",
-          clearSavedConfirm: "تم مسح جميع المقالات المحفوظة.",
-          searchPlaceholder: "ابحث في الأخبار...",
-          searchClear: "مسح البحث",
-          readMore: "اقرأ المزيد",
-          readFull: "قراءة الخبر الكامل",
-          previewFallbackDesc: (src) => `تقرير من ${src} — افتح المصدر لقراءة التفاصيل الكاملة.`,
-          featuredBadge: "خبر رئيسي",
-          demoBadge: "تجريبي",
-          save: "حفظ",
-          saved: "محفوظ",
-          share: "مشاركة",
-          savedAdded: "تم حفظ الخبر في المحفوظات.",
-          savedRemoved: "تمت إزالة الخبر من المحفوظات.",
-          linkCopied: "تم نسخ رابط الخبر.",
-          copyFailed: "تعذّر نسخ الرابط.",
-          close: "إغلاق",
-          scrollTop: "العودة إلى الأعلى",
-          footerTagline: "أخبار موثوقة من مصادر متعددة",
-          categories: {
-            chad: "تشاد",
-            africa: "أفريقيا",
-            world: "العالم",
-            sports: "الرياضة",
-            saved: "المحفوظات"
-          },
-          sectionTitles: {
-            chad: "آخر أخبار تشاد",
-            africa: "أخبار أفريقيا",
-            world: "أخبار العالم",
-            sports: "أخبار الرياضة",
-            saved: "المقالات المحفوظة"
-          },
-          statusLoading: "جارٍ جلب آخر الأخبار...",
-          statusUpdatingMore: "جارٍ جلب المزيد من المصادر...",
-          statusLive: "مباشر من المصادر",
-          statusCached: "عرض نسخة محفوظة مؤقتًا",
-          statusDemo: "وضع المعاينة التجريبي — تعذّر الاتصال بالمصادر الحية",
-          statusSaved: "مقالاتك المحفوظة محليًا على الجهاز",
-          statusOffline: "أنت غير متصل بالإنترنت",
-          statusOnline: "عاد الاتصال بالإنترنت، جارٍ التحديث...",
-          articlesCount: (n) => `${n} خبر`,
-          sourcesCount: (s) => `${s} مصادر`,
-          updatedAt: (t) => `آخر تحديث: ${t}`,
-          emptySearchTitle: "لا توجد نتائج مطابقة",
-          emptySearchDesc: "جرّب البحث بكلمة أخرى أو إعادة ضبط التصفية.",
-          emptySavedTitle: "لا توجد أخبار محفوظة بعد",
-          emptySavedDesc: "اضغط على أيقونة الحفظ في أي خبر للرجوع إليه لاحقًا حتى بدون إنترنت.",
-          retry: "إعادة المحاولة",
-          unknownSource: "مصدر إخباري",
-          justNow: "الآن"
-        },
-        fr: {
-          dir: "ltr",
-          pageTitle: "Labarkouh News | Actualités du Tchad et du monde",
-          appName: "Labarkouh News",
-          appDescription: "Actualités du Tchad, de l'Afrique, du monde et du sport multi-sources",
-          liveLabel: "FIL EN DIRECT",
-          tickerLabel: "FLASH",
-          tickerAria: "Bandeau des dernières actualités",
-          navAria: "Rubriques d'actualités",
-          langAria: "Choisir la langue",
-          filterAria: "Filtrer par langue et source",
-          allFilter: "Tout",
-          notifyEnable: "Activer les alertes",
-          notifyEnabled: "Alertes activées",
-          notifyUnsupported: "Votre navigateur ne prend pas en charge les notifications ici.",
-          notifyDenied: "Notifications bloquées. Autorisez-les dans les paramètres du navigateur.",
-          notifyOnToast: "Alertes d'actualités activées avec succès.",
-          notifyOffToast: "Alertes d'actualités désactivées.",
-          notifyWelcomeTitle: "Labarkouh News",
-          notifyWelcomeBody: "Vous serez averti dès qu'un nouvel article est publié.",
-          themeToDark: "Activer le mode sombre",
-          themeToLight: "Activer le mode clair",
-          refresh: "Actualiser",
-          refreshing: "Chargement...",
-          clearSaved: "Tout effacer",
-          clearSavedConfirm: "Tous les articles enregistrés ont été supprimés.",
-          searchPlaceholder: "Rechercher des articles...",
-          searchClear: "Effacer la recherche",
-          readMore: "Lire la suite",
-          readFull: "Lire l'article complet",
-          previewFallbackDesc: (src) => `Article publié par ${src} — ouvrez la source pour lire la suite.`,
-          featuredBadge: "À la une",
-          demoBadge: "Démo",
-          save: "Enregistrer",
-          saved: "Enregistré",
-          share: "Partager",
-          savedAdded: "Article ajouté aux favoris.",
-          savedRemoved: "Article retiré des favoris.",
-          linkCopied: "Lien copié dans le presse-papiers.",
-          copyFailed: "Impossible de copier le lien.",
-          close: "Fermer",
-          scrollTop: "Retour en haut",
-          footerTagline: "Des informations fiables issues de plusieurs sources",
-          categories: {
-            chad: "Tchad",
-            africa: "Afrique",
-            world: "Monde",
-            sports: "Sport",
-            saved: "Favoris"
-          },
-          sectionTitles: {
-            chad: "Actualités du Tchad",
-            africa: "Actualités d'Afrique",
-            world: "Actualités du Monde",
-            sports: "Actualités Sportives",
-            saved: "Articles enregistrés"
-          },
-          statusLoading: "Récupération des dernières nouvelles...",
-          statusUpdatingMore: "Chargement d'autres sources...",
-          statusLive: "En direct depuis les sources",
-          statusCached: "Version en cache affichée",
-          statusDemo: "Mode aperçu démo — flux directs inaccessibles",
-          statusSaved: "Articles enregistrés localement sur cet appareil",
-          statusOffline: "Vous êtes hors ligne",
-          statusOnline: "Connexion rétablie, actualisation...",
-          articlesCount: (n) => `${n} article${n > 1 ? "s" : ""}`,
-          sourcesCount: (s) => `${s} source${s > 1 ? "s" : ""}`,
-          updatedAt: (t) => `Mis à jour : ${t}`,
-          emptySearchTitle: "Aucun résultat trouvé",
-          emptySearchDesc: "Essayez un autre mot-clé ou réinitialisez les filtres.",
-          emptySavedTitle: "Aucun article enregistré",
-          emptySavedDesc: "Cliquez sur l'icône de favori pour relire vos articles même hors ligne.",
-          retry: "Réessayer",
-          unknownSource: "Source d'actualité",
-          justNow: "À l'instant"
-        },
-        en: {
-          dir: "ltr",
-          pageTitle: "Labarkouh News | Chad, Africa & World News",
-          appName: "Labarkouh News",
-          appDescription: "Multi-source live news from Chad, Africa, World & Sports",
-          liveLabel: "LIVE NEWS",
-          tickerLabel: "BREAKING",
-          tickerAria: "Breaking news ticker",
-          navAria: "News categories",
-          langAria: "Select language",
-          filterAria: "Filter by language and source",
-          allFilter: "All",
-          notifyEnable: "Enable alerts",
-          notifyEnabled: "Alerts enabled",
-          notifyUnsupported: "Desktop notifications are not supported in this context.",
-          notifyDenied: "Notifications are blocked. Enable them in your browser settings.",
-          notifyOnToast: "Breaking news alerts enabled.",
-          notifyOffToast: "Breaking news alerts turned off.",
-          notifyWelcomeTitle: "Labarkouh News",
-          notifyWelcomeBody: "You will be notified when new headlines arrive.",
-          themeToDark: "Switch to dark mode",
-          themeToLight: "Switch to light mode",
-          refresh: "Refresh",
-          refreshing: "Loading...",
-          clearSaved: "Clear all",
-          clearSavedConfirm: "All saved articles were removed.",
-          searchPlaceholder: "Search headlines...",
-          searchClear: "Clear search",
-          readMore: "Read more",
-          readFull: "Read full article",
-          previewFallbackDesc: (src) => `Report via ${src} — open the source to read the full story.`,
-          featuredBadge: "Top Story",
-          demoBadge: "Demo",
-          save: "Save",
-          saved: "Saved",
-          share: "Share",
-          savedAdded: "Article saved to bookmarks.",
-          savedRemoved: "Article removed from bookmarks.",
-          linkCopied: "Article link copied.",
-          copyFailed: "Could not copy the link.",
-          close: "Close",
-          scrollTop: "Back to top",
-          footerTagline: "Trusted news from multiple sources",
-          categories: {
-            chad: "Chad",
-            africa: "Africa",
-            world: "World",
-            sports: "Sports",
-            saved: "Saved"
-          },
-          sectionTitles: {
-            chad: "Latest Chad News",
-            africa: "Africa News",
-            world: "World News",
-            sports: "Sports News",
-            saved: "Saved Articles"
-          },
-          statusLoading: "Fetching latest headlines...",
-          statusUpdatingMore: "Loading more sources...",
-          statusLive: "Live from sources",
-          statusCached: "Showing cached edition",
-          statusDemo: "Demo preview mode — live feeds unreachable",
-          statusSaved: "Bookmarked locally on this device",
-          statusOffline: "You are currently offline",
-          statusOnline: "Back online, refreshing...",
-          articlesCount: (n) => `${n} article${n === 1 ? "" : "s"}`,
-          sourcesCount: (s) => `${s} source${s === 1 ? "" : "s"}`,
-          updatedAt: (t) => `Updated: ${t}`,
-          emptySearchTitle: "No matching stories",
-          emptySearchDesc: "Try a different keyword or reset the active filter.",
-          emptySavedTitle: "No saved articles yet",
-          emptySavedDesc: "Tap the bookmark icon on any story to read it later even offline.",
-          retry: "Retry",
-          unknownSource: "News Source",
-          justNow: "Just now"
-        }
-      };
-
-      /* ===================== Keyword Filters ===================== */
-      const CHAD_AR_RE = /(تشاد|تشادي|تشادية|تشاديين|نجامينا|إنجمينا|انجمينا|أنجامينا|ديبي|أبشي|موندو|تيبستي|تبستي|بحيرة تشاد|كانم|وداي|إنيدي|فايا لارجو|أم جرس)/i;
-      const CHAD_FR_RE = /(tchad|tchadien|tchadienne|n['’]djam[eé]na|ndjam[eé]na|d[eé]by|ab[eé]ch[eé]|moundou|sarh|tibesti|lac tchad|ennedi|ouadda[iï]|kanem|faya-largeau|goz beida)/i;
-      const CHAD_EN_RE = /\b(chad|chadian|chadians|n['’]djamena|ndjamena|deby|déby|abeche|moundou|sarh|tibesti|lake chad|ennedi|ouaddai|kanem)\b/i;
-      const AFRICA_AR_RE = /(أفريقيا|إفريقيا|افريقيا|الأفريقي|الإفريقي|تشاد|نجامينا|السودان|ليبيا|النيجر|نيجيريا|الكاميرون|إثيوبيا|كينيا|المغرب|الجزائر|تونس|مصر|السنغال|مالي|الصومال|جنوب أفريقيا|الكونغو|رواندا|الساحل)/i;
-      const SPORTS_AR_RE = /(كرة القدم|كرة السلة|رياضة|رياضي|مباراة|بطولة|دوري|كأس|أولمبياد|منتخب|هدف|مدرب|لاعب|فيفا|كاف|أبطال أوروبا|أبطال أفريقيا|تنس|ملاكمة|فورمولا|ريال مدريد|برشلونة|ليفربول|آرسنال|السيتي|باريس)/i;
-
-      /* ===================== Diverse Multi-Source RSS Feeds ===================== */
-      // مصادر تشادية وعربية وفرنسية وإنجليزية متنوعة — خاصة قسم تشاد
-      const CHAD_LOCAL_FR_FEEDS = [
-        { url: "https://tchadinfos.com/feed/", source: "Tchadinfos", domain: "tchadinfos.com", lang: "fr" },
-        { url: "https://www.journaldutchad.com/feed/", source: "Journal du Tchad", domain: "journaldutchad.com", lang: "fr" },
-        { url: "https://lepaystchad.com/feed/", source: "Le Pays Tchad", domain: "lepaystchad.com", lang: "fr" },
-        { url: "https://ndjamenahebdo.net/feed/", source: "N'Djamena Hebdo", domain: "ndjamenahebdo.net", lang: "fr" },
-        { url: "https://www.rfi.fr/fr/afrique/rss", source: "RFI Afrique", domain: "rfi.fr", lang: "fr", keywordFilter: CHAD_FR_RE },
-        { url: "https://www.france24.com/fr/afrique/rss", source: "France 24", domain: "france24.com", lang: "fr", keywordFilter: CHAD_FR_RE },
-        { url: "https://fr.africanews.com/feed/rss", source: "Africanews", domain: "africanews.com", lang: "fr", keywordFilter: CHAD_FR_RE }
-      ];
-
-      const FEEDS = {
-        ar: {
-          chad: [
-            // مصادر عربية مع صور أصلية (مصفّاة لتشاد)
-            { url: "https://www.france24.com/ar/%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A7/rss", source: "France 24", domain: "france24.com", lang: "ar", keywordFilter: CHAD_AR_RE },
-            { url: "https://feeds.bbci.co.uk/arabic/rss.xml", source: "BBC Arabic", domain: "bbc.com", lang: "ar", keywordFilter: CHAD_AR_RE },
-            { url: "https://rss.dw.com/xml/rss-ar-all", source: "DW عربية", domain: "dw.com", lang: "ar", keywordFilter: CHAD_AR_RE },
-            { url: "https://www.skynewsarabia.com/rss.xml", source: "سكاي نيوز عربية", domain: "skynewsarabia.com", lang: "ar", keywordFilter: CHAD_AR_RE },
-            { url: "https://www.aa.com.tr/ar/rss/default?cat=live", source: "الأناضول", domain: "aa.com.tr", lang: "ar", keywordFilter: CHAD_AR_RE },
-            { url: "https://arabic.rt.com/rss/", source: "RT Arabic", domain: "arabic.rt.com", lang: "ar", keywordFilter: CHAD_AR_RE },
-            // تغطية عربية فورية متعددة الصحف لتشاد
-            { url: "https://news.google.com/rss/search?q=%D8%AA%D8%B4%D8%A7%D8%AF+OR+%D9%86%D8%AC%D8%A7%D9%85%D9%8A%D9%86%D8%A7+when:7d&hl=ar&gl=EG&ceid=EG:ar", source: "Google News", lang: "ar", isGoogle: true },
-            { url: "https://news.google.com/rss/search?q=%D8%AA%D8%B4%D8%A7%D8%AF+when:10d&hl=ar&gl=SA&ceid=SA:ar", source: "Google News", lang: "ar", isGoogle: true },
-            // مصادر تشادية ودولية بالفرنسية والإنجليزية غنية بالصور لشمولية أخبار تشاد
-            ...CHAD_LOCAL_FR_FEEDS.slice(0, 6),
-            { url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml", source: "BBC Africa", domain: "bbc.com", lang: "en", keywordFilter: CHAD_EN_RE }
-          ],
-          africa: [
-            { url: "https://www.france24.com/ar/%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A7/rss", source: "France 24", domain: "france24.com", lang: "ar" },
-            { url: "https://feeds.bbci.co.uk/arabic/rss.xml", source: "BBC Arabic", domain: "bbc.com", lang: "ar", keywordFilter: AFRICA_AR_RE },
-            { url: "https://rss.dw.com/xml/rss-ar-all", source: "DW عربية", domain: "dw.com", lang: "ar", keywordFilter: AFRICA_AR_RE },
-            { url: "https://www.skynewsarabia.com/rss.xml", source: "سكاي نيوز عربية", domain: "skynewsarabia.com", lang: "ar", keywordFilter: AFRICA_AR_RE },
-            { url: "https://www.aa.com.tr/ar/rss/default?cat=africa", source: "الأناضول", domain: "aa.com.tr", lang: "ar" },
-            { url: "https://news.google.com/rss/search?q=%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A7+when:3d&hl=ar&gl=EG&ceid=EG:ar", source: "Google News", lang: "ar", isGoogle: true }
-          ],
-          world: [
-            { url: "https://feeds.bbci.co.uk/arabic/rss.xml", source: "BBC Arabic", domain: "bbc.com", lang: "ar" },
-            { url: "https://www.france24.com/ar/rss", source: "France 24", domain: "france24.com", lang: "ar" },
-            { url: "https://rss.dw.com/xml/rss-ar-all", source: "DW عربية", domain: "dw.com", lang: "ar" },
-            { url: "https://www.skynewsarabia.com/rss.xml", source: "سكاي نيوز عربية", domain: "skynewsarabia.com", lang: "ar" },
-            { url: "https://www.aa.com.tr/ar/rss/default?cat=world", source: "الأناضول", domain: "aa.com.tr", lang: "ar" },
-            { url: "https://arabic.rt.com/rss/", source: "RT Arabic", domain: "arabic.rt.com", lang: "ar" }
-          ],
-          sports: [
-            { url: "https://www.france24.com/ar/%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9/rss", source: "France 24 Sport", domain: "france24.com", lang: "ar" },
-            { url: "https://www.aa.com.tr/ar/rss/default?cat=sports", source: "الأناضول رياضة", domain: "aa.com.tr", lang: "ar" },
-            { url: "https://www.france24.com/ar/rss", source: "France 24", domain: "france24.com", lang: "ar", keywordFilter: SPORTS_AR_RE },
-            { url: "https://feeds.bbci.co.uk/arabic/rss.xml", source: "BBC Arabic", domain: "bbc.com", lang: "ar", keywordFilter: SPORTS_AR_RE },
-            { url: "https://www.skynewsarabia.com/rss.xml", source: "سكاي نيوز عربية", domain: "skynewsarabia.com", lang: "ar", keywordFilter: SPORTS_AR_RE },
-            { url: "https://news.google.com/rss/search?q=%D9%83%D8%B1%D8%A9+%D8%A7%D9%84%D9%82%D8%AF%D9%85+OR+%D8%AF%D9%88%D8%B1%D9%8A+%D8%A3%D8%A8%D8%B7%D8%A7%D9%84+OR+%D9%83%D8%A3%D8%B3+%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A7+when:2d&hl=ar&gl=SA&ceid=SA:ar", source: "Google News", lang: "ar", isGoogle: true },
-            { url: "https://news.google.com/rss/search?q=%D9%85%D9%86%D8%AA%D8%AE%D8%A8+%D8%AA%D8%B4%D8%A7%D8%AF+OR+%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9+%D8%A7%D9%84%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A9+when:7d&hl=ar&gl=EG&ceid=EG:ar", source: "Google News", lang: "ar", isGoogle: true }
-          ]
-        },
-        fr: {
-          chad: [
-            ...CHAD_LOCAL_FR_FEEDS,
-            { url: "https://news.google.com/rss/search?q=Tchad+OR+%22N%27Djamena%22+when:7d&hl=fr&gl=FR&ceid=FR:fr", source: "Google News", lang: "fr", isGoogle: true },
-            { url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml", source: "BBC Africa", domain: "bbc.com", lang: "en", keywordFilter: CHAD_EN_RE }
-          ],
-          africa: [
-            { url: "https://www.france24.com/fr/afrique/rss", source: "France 24", domain: "france24.com", lang: "fr" },
-            { url: "https://www.rfi.fr/fr/afrique/rss", source: "RFI Afrique", domain: "rfi.fr", lang: "fr" },
-            { url: "https://fr.africanews.com/feed/rss", source: "Africanews", domain: "africanews.com", lang: "fr" },
-            { url: "https://feeds.bbci.co.uk/afrique/rss.xml", source: "BBC Afrique", domain: "bbc.com", lang: "fr" },
-            { url: "https://news.google.com/rss/search?q=Afrique+actualit%C3%A9s+when:2d&hl=fr&gl=FR&ceid=FR:fr", source: "Google News", lang: "fr", isGoogle: true }
-          ],
-          world: [
-            { url: "https://www.france24.com/fr/monde/rss", source: "France 24", domain: "france24.com", lang: "fr" },
-            { url: "https://www.rfi.fr/fr/monde/rss", source: "RFI Monde", domain: "rfi.fr", lang: "fr" },
-            { url: "https://www.lemonde.fr/rss/une.xml", source: "Le Monde", domain: "lemonde.fr", lang: "fr" },
-            { url: "https://www.francetvinfo.fr/monde.rss", source: "franceinfo", domain: "francetvinfo.fr", lang: "fr" },
-            { url: "https://rss.dw.com/xml/rss-fr-all", source: "DW Français", domain: "dw.com", lang: "fr" }
-          ],
-          sports: [
-            { url: "https://www.france24.com/fr/sports/rss", source: "France 24 Sport", domain: "france24.com", lang: "fr" },
-            { url: "https://www.rfi.fr/fr/sports/rss", source: "RFI Sports", domain: "rfi.fr", lang: "fr" },
-            { url: "https://www.lemonde.fr/sport/rss_full.xml", source: "Le Monde Sport", domain: "lemonde.fr", lang: "fr" },
-            { url: "https://www.francetvinfo.fr/sports.rss", source: "franceinfo Sport", domain: "francetvinfo.fr", lang: "fr" },
-            { url: "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=fr&gl=FR&ceid=FR:fr", source: "Google News", lang: "fr", isGoogle: true }
-          ]
-        },
-        en: {
-          chad: [
-            { url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml", source: "BBC Africa", domain: "bbc.com", lang: "en", keywordFilter: CHAD_EN_RE },
-            { url: "https://www.france24.com/en/africa/rss", source: "France 24", domain: "france24.com", lang: "en", keywordFilter: CHAD_EN_RE },
-            { url: "https://www.aljazeera.com/xml/rss/all.xml", source: "Al Jazeera", domain: "aljazeera.com", lang: "en", keywordFilter: CHAD_EN_RE },
-            { url: "https://www.africanews.com/feed/rss", source: "Africanews", domain: "africanews.com", lang: "en", keywordFilter: CHAD_EN_RE },
-            { url: "https://rss.dw.com/xml/rss-en-africa", source: "DW Africa", domain: "dw.com", lang: "en", keywordFilter: CHAD_EN_RE },
-            { url: "https://news.google.com/rss/search?q=Chad+OR+%22N%27Djamena%22+when:7d&hl=en-US&gl=US&ceid=US:en", source: "Google News", lang: "en", isGoogle: true },
-            // تغطية تشادية إضافية من المصادر المحلية الفرنسية
-            ...CHAD_LOCAL_FR_FEEDS.slice(0, 5)
-          ],
-          africa: [
-            { url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml", source: "BBC Africa", domain: "bbc.com", lang: "en" },
-            { url: "https://www.france24.com/en/africa/rss", source: "France 24", domain: "france24.com", lang: "en" },
-            { url: "https://www.africanews.com/feed/rss", source: "Africanews", domain: "africanews.com", lang: "en" },
-            { url: "https://rss.dw.com/xml/rss-en-africa", source: "DW Africa", domain: "dw.com", lang: "en" },
-            { url: "https://www.theguardian.com/world/africa/rss", source: "The Guardian", domain: "theguardian.com", lang: "en" }
-          ],
-          world: [
-            { url: "https://feeds.bbci.co.uk/news/world/rss.xml", source: "BBC World", domain: "bbc.com", lang: "en" },
-            { url: "https://www.france24.com/en/rss", source: "France 24", domain: "france24.com", lang: "en" },
-            { url: "https://www.aljazeera.com/xml/rss/all.xml", source: "Al Jazeera", domain: "aljazeera.com", lang: "en" },
-            { url: "https://www.theguardian.com/world/rss", source: "The Guardian", domain: "theguardian.com", lang: "en" },
-            { url: "https://feeds.npr.org/1004/rss.xml", source: "NPR News", domain: "npr.org", lang: "en" }
-          ],
-          sports: [
-            { url: "https://feeds.bbci.co.uk/sport/rss.xml", source: "BBC Sport", domain: "bbc.com", lang: "en" },
-            { url: "https://www.france24.com/en/sport/rss", source: "France 24 Sport", domain: "france24.com", lang: "en" },
-            { url: "https://www.skysports.com/rss/12040", source: "Sky Sports", domain: "skysports.com", lang: "en" },
-            { url: "https://www.espn.com/espn/rss/news", source: "ESPN", domain: "espn.com", lang: "en" },
-            { url: "https://www.theguardian.com/sport/rss", source: "The Guardian", domain: "theguardian.com", lang: "en" }
-          ]
-        }
-      };
-
-      /* ===================== Demo Fallback Content ===================== */
-      function buildDemoArticles(lang, category) {
-        const samples = {
-          ar: {
-            chad: [
-              { title: "معاينة تجريبية: متابعة مستجدات التنمية والبنية التحتية في تشاد", description: "يعرض هذا النموذج شكل البطاقة عند تشغيل المنصة دون اتصال أو عند تعذّر الوصول إلى المصادر الحية." },
-              { title: "معاينة تجريبية: أبرز أخبار الاقتصاد والأسواق المحلية في نجامينا", description: "بمجرد توفر الاتصال يتم جلب الأخبار مباشرة من عدة مصادر تشادية وعربية ودولية." },
-              { title: "معاينة تجريبية: مبادرات التعليم والتحول الرقمي للشباب التشادي", description: "اضغط على زر التحديث لإعادة الاتصال بالخلاصات الإخبارية." }
-            ],
-            africa: [
-              { title: "معاينة تجريبية: قضايا التكامل الإقليمي والتجارة في أفريقيا", description: "يجمع التطبيق آخر أخبار أفريقيا تلقائيًا من عدة منصات إعلامية." },
-              { title: "معاينة تجريبية: مشاريع الطاقة المتجددة والتنمية المستدامة", description: "يمكنك حفظ أي خبر للرجوع إليه لاحقًا حتى بدون إنترنت." },
-              { title: "معاينة تجريبية: مستجدات التعاون في دول الساحل ووسط أفريقيا", description: "استخدم شريط التصفية في الأعلى للفرز حسب المصدر أو اللغة." }
-            ],
-            world: [
-              { title: "معاينة تجريبية: أبرز التطورات السياسية والاقتصادية عالميًا", description: "يمكنك التبديل بين العربية والفرنسية والإنجليزية في أي وقت." },
-              { title: "معاينة تجريبية: مستجدات التكنولوجيا والعلوم والابتكار", description: "مرّر المؤشر على الشريط العاجل لإيقافه مؤقتًا أثناء القراءة." },
-              { title: "معاينة تجريبية: تقارير المناخ والبيئة والاجتماعات الدولية", description: "فعّل الإشعارات لاستلام تنبيهات عند صدور أخبار جديدة." }
-            ],
-            sports: [
-              { title: "معاينة تجريبية: تغطية مستمرة للبطولات الأفريقية والعالمية", description: "تظهر أحدث أخبار كرة القدم والرياضات فور توفر الاتصال." },
-              { title: "معاينة تجريبية: تحضيرات المنتخبات الوطنية للاستحقاقات القارية", description: "استخدم البحث الفوري لتصفية العناوين حسب الفريق أو البطولة." },
-              { title: "معاينة تجريبية: أخبار المحترفين والانتقالات وأبرز الأرقام", description: "يمكنك حفظ ومشاركة أي خبر مباشرة." }
-            ]
-          },
-          fr: {
-            chad: [
-              { title: "Aperçu démo : projets de développement et infrastructures au Tchad", description: "Cet aperçu s'affiche lorsque les flux directs sont temporairement inaccessibles." },
-              { title: "Aperçu démo : actualités économiques et initiatives locales à N'Djamena", description: "Dès le retour de la connexion, les titres réels se chargent automatiquement." },
-              { title: "Aperçu démo : éducation et transition numérique au Tchad", description: "Cliquez sur Actualiser pour relancer la synchronisation." }
-            ],
-            africa: [
-              { title: "Aperçu démo : coopération régionale et échanges commerciaux en Afrique", description: "Labarkouh News regroupe les actualités issues de plusieurs rédactions." },
-              { title: "Aperçu démo : énergies renouvelables et développement durable", description: "Enregistrez vos articles pour les relire hors ligne." },
-              { title: "Aperçu démo : diplomatie en Afrique centrale et au Sahel", description: "Filtrez par source ou langue en haut de la grille." }
-            ],
-            world: [
-              { title: "Aperçu démo : grands dossiers internationaux", description: "Passez librement entre l'arabe, le français et l'anglais." },
-              { title: "Aperçu démo : technologie, science et innovation", description: "Survolez le bandeau flash pour mettre le défilement en pause." },
-              { title: "Aperçu démo : climat et sommets mondiaux", description: "Activez les alertes pour recevoir les nouveaux titres." }
-            ],
-            sports: [
-              { title: "Aperçu démo : résultats des compétitions africaines et mondiales", description: "Les dernières dépêches sportives apparaissent dès la connexion rétablie." },
-              { title: "Aperçu démo : préparation des sélections nationales", description: "Utilisez la recherche instantanée par équipe ou tournoi." },
-              { title: "Aperçu démo : transferts et temps forts de la saison", description: "Partagez chaque article en un clic." }
-            ]
-          },
-          en: {
-            chad: [
-              { title: "Demo preview: Infrastructure and development updates across Chad", description: "This placeholder appears when live RSS feeds are unreachable." },
-              { title: "Demo preview: Economy and local business highlights from N'Djamena", description: "Once online, headlines load automatically from multiple sources." },
-              { title: "Demo preview: Youth education and digital initiatives in Chad", description: "Tap Refresh above to retry fetching live headlines." }
-            ],
-            africa: [
-              { title: "Demo preview: Regional cooperation and trade across Africa", description: "Aggregates headlines from trusted African and global outlets." },
-              { title: "Demo preview: Renewable energy and sustainability projects", description: "Bookmark stories to read them offline in the Saved tab." },
-              { title: "Demo preview: Diplomatic updates across Central Africa and the Sahel", description: "Filter headlines by source or language above." }
-            ],
-            world: [
-              { title: "Demo preview: Key political and economic developments worldwide", description: "Switch cleanly between Arabic, French, and English sources." },
-              { title: "Demo preview: Tech, science, and innovation stories worldwide", description: "Hover over the breaking ticker to pause scrolling." },
-              { title: "Demo preview: Global climate and summit coverage", description: "Enable alerts to be notified when new stories arrive." }
-            ],
-            sports: [
-              { title: "Demo preview: African and international sports coverage", description: "Latest football and multi-sport headlines appear automatically online." },
-              { title: "Demo preview: National team preparations ahead of tournaments", description: "Search instantly by team, player, or league." },
-              { title: "Demo preview: Transfers, scores, and season highlights", description: "Bookmark or share any report with one click." }
-            ]
-          }
-        };
-
-        const list = (samples[lang] && samples[lang][category]) || samples.ar.chad;
-        return list.map((item, idx) => ({
-          id: `demo-${lang}-${category}-${idx}`,
-          title: item.title,
-          description: item.description,
-          link: "",
-          image: "",
-          source: I18N[lang].appName,
-          sourceDomain: "",
-          lang,
-          category,
-          timestamp: Date.now() - idx * 60000,
-          isDemo: true
-        }));
-      }
-
-      /* ===================== Icons & Utilities ===================== */
-      const ICONS = {
-        moon: `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`,
-        sun: `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`,
-        bookmark: (filled) => `<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" fill="${filled ? "currentColor" : "none"}"></path>`,
-        share: `<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>`,
-        eye: `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`
-      };
-
-      const BLOCKED_IMG_RE = /(1x1|pixel|spacer|blank\.gif|transparent\.png|feedburner\.com|doubleclick\.net|ssl\.gstatic\.com\/gnews|news\.google\.com\/api|\/favicon)/i;
-      const GOOGLE_SOURCE_RE = /(google\s*(news|actualit[ée]s)|أخبار\s*google|google\s*أخبار|top stories|à la une|الأحدث)/i;
-
-      function decodeEntities(str) {
-        if (!str || str.indexOf("&") === -1) return String(str || "");
-        return String(str)
-          .replace(/&amp;/g, "&")
-          .replace(/&quot;/g, '"')
-          .replace(/&#39;/g, "'")
-          .replace(/&lt;/g, "<")
-          .replace(/&gt;/g, ">");
-      }
-
-      function safeUrl(raw, baseUrl) {
-        if (!raw) return "";
-        const cleaned = decodeEntities(String(raw)).trim();
-        if (!cleaned || cleaned.startsWith("data:") || cleaned.startsWith("javascript:")) return "";
-        try {
-          const parsed = new URL(cleaned, baseUrl || window.location.href);
-          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-            return parsed.href;
-          }
-          return "";
-        } catch {
-          return "";
-        }
-      }
-
-      function normalizeImageUrl(raw, baseUrl) {
-        const url = safeUrl(raw, baseUrl);
-        if (!url) return "";
-        if (BLOCKED_IMG_RE.test(url)) return "";
-        // ترقية http إلى https لمنع حظر المحتوى المختلط داخل GitHub Pages
-        if (url.startsWith("http://") && window.location.protocol === "https:") {
-          return "https://" + url.slice(7);
-        }
-        return url;
-      }
-
-      function extractDomain(url) {
-        if (!url) return "";
-        try {
-          const host = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
-          if (host === "news.google.com") return "";
-          return host;
-        } catch {
-          return "";
-        }
-      }
-
-      function stripHtml(html) {
-        if (!html) return "";
-        try {
-          const doc = new DOMParser().parseFromString(String(html), "text/html");
-          return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
-        } catch {
-          return String(html).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-        }
-      }
-
-      function extractImgFromHtmlString(html, baseUrl) {
-        if (!html) return "";
-        try {
-          const doc = new DOMParser().parseFromString(String(html), "text/html");
-          const imgs = Array.from(doc.querySelectorAll("img"));
-          for (const img of imgs) {
-            const w = parseInt(img.getAttribute("width") || "0", 10);
-            const h = parseInt(img.getAttribute("height") || "0", 10);
-            if ((w > 0 && w < 80) || (h > 0 && h < 50)) continue;
-
-            const srcset = img.getAttribute("srcset") || img.getAttribute("data-srcset") || "";
-            let candidate =
-              img.getAttribute("data-src") ||
-              img.getAttribute("data-lazy-src") ||
-              img.getAttribute("data-original") ||
-              img.getAttribute("src") ||
-              "";
-
-            if ((!candidate || candidate.startsWith("data:")) && srcset) {
-              const parts = srcset.split(",").map((s) => s.trim().split(/\s+/)[0]).filter(Boolean);
-              if (parts.length > 0) candidate = parts[parts.length - 1];
-            }
-
-            const ok = normalizeImageUrl(candidate, baseUrl);
-            if (ok) return ok;
-          }
-        } catch {
-          /* تجاهل أخطاء HTML الجزئي */
-        }
-        return "";
-      }
-
-      function extractGooglePublisherFromHtml(html) {
-        if (!html) return "";
-        try {
-          const doc = new DOMParser().parseFromString(String(html), "text/html");
-          const font = doc.querySelector("font");
-          if (font && font.textContent) return font.textContent.trim();
-        } catch {
-          /* تجاهل */
-        }
-        return "";
-      }
-
-      function parseDate(raw) {
-        if (!raw) return 0;
-        let str = String(raw).trim();
-        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(str)) {
-          str = str.replace(" ", "T") + "Z";
-        }
-        const t = Date.parse(str);
-        return Number.isNaN(t) ? 0 : t;
-      }
-
-      function cleanGoogleMeta(rawTitle, rawSource, rawDesc, feedSource) {
-        let title = stripHtml(rawTitle);
-        let source = stripHtml(rawSource);
-
-        if (GOOGLE_SOURCE_RE.test(source)) source = "";
-
-        // فصل اسم الصحيفة من نهاية عنوان Google News ("العنوان - الصحيفة")
-        const matchDash = title.match(/^(.{16,}?)\s+[-–—|]\s+([^–—|-]{2,46})$/);
-        if (matchDash) {
-          const candidateTitle = matchDash[1].trim();
-          const candidateSource = matchDash[2].trim();
-          if (!GOOGLE_SOURCE_RE.test(candidateSource)) {
-            if (!source) source = candidateSource;
-            title = candidateTitle;
-          } else {
-            title = candidateTitle;
-          }
-        }
-
-        if (!source && rawDesc) {
-          const fromFont = extractGooglePublisherFromHtml(rawDesc);
-          if (fromFont && !GOOGLE_SOURCE_RE.test(fromFont)) source = fromFont;
-        }
-
-        if (!source || GOOGLE_SOURCE_RE.test(source)) {
-          source = feedSource && !GOOGLE_SOURCE_RE.test(feedSource) ? feedSource : "";
-        }
-
-        return { title, source };
-      }
-
-      function makeArticleId(link, title) {
-        const seed = (link || title || "").toLowerCase().trim();
-        let hash = 5381;
-        for (let i = 0; i < seed.length; i += 1) {
-          hash = ((hash << 5) + hash) + seed.charCodeAt(i);
-          hash |= 0;
-        }
-        return `art-${Math.abs(hash)}`;
-      }
-
-      function canonicalLinkKey(url) {
-        if (!url) return "";
-        try {
-          const u = new URL(url);
-          ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "fbclid", "gclid"].forEach((p) => {
-            u.searchParams.delete(p);
-          });
-          return u.href.toLowerCase();
-        } catch {
-          return String(url).toLowerCase();
-        }
-      }
-
-      function formatRelativeTime(timestamp, lang, isDemo) {
-        const dict = I18N[lang];
-        if (isDemo) return dict.demoBadge;
-        if (!timestamp) return "";
-        const diffSec = Math.round((timestamp - Date.now()) / 1000);
-        const absSec = Math.abs(diffSec);
-        if (absSec < 45) return dict.justNow;
-
-        if (absSec < 7 * 86400 && typeof Intl !== "undefined" && Intl.RelativeTimeFormat) {
-          try {
-            const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
-            if (absSec < 3600) return rtf.format(Math.round(diffSec / 60), "minute");
-            if (absSec < 86400) return rtf.format(Math.round(diffSec / 3600), "hour");
-            return rtf.format(Math.round(diffSec / 86400), "day");
-          } catch {
-            /* التراجع */
-          }
-        }
-
-        try {
-          return new Date(timestamp).toLocaleDateString(lang, { day: "numeric", month: "short" });
-        } catch {
-          return new Date(timestamp).toDateString();
-        }
-      }
-
-      function formatFullDateTime(timestamp, lang) {
-        if (!timestamp) return "";
-        try {
-          return new Date(timestamp).toLocaleString(lang, {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-          });
-        } catch {
-          return "";
-        }
-      }
-
-      function formatClockTime(timestamp, lang) {
-        try {
-          return new Date(timestamp).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
-        } catch {
-          return "";
-        }
-      }
-
-      /* ===================== Dynamic PWA Manifest ===================== */
-      function injectDynamicManifest(lang) {
-        if (!window.location.protocol.startsWith("http")) return;
-        const manifestEl = document.getElementById("pwaManifest");
-        if (!manifestEl || !window.URL || !window.Blob) return;
-
-        const dict = I18N[lang] || I18N.ar;
-        const iconSvg =
-          `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E` +
-          `%3Crect fill='%23002664' width='512' height='512' rx='108'/%3E` +
-          `%3Crect y='452' width='171' height='60' fill='%23002664'/%3E` +
-          `%3Crect x='171' y='452' width='170' height='60' fill='%23FECB00'/%3E` +
-          `%3Crect x='341' y='452' width='171' height='60' fill='%23C60C30'/%3E` +
-          `%3Ctext x='256' y='326' font-size='260' text-anchor='middle' fill='%23FECB00' font-family='system-ui,Arial,sans-serif' font-weight='800'%3EL%3C/text%3E%3C/svg%3E`;
-
-        const manifest = {
-          name: dict.appName,
-          short_name: "Labarkouh",
-          description: dict.appDescription,
-          lang,
-          dir: dict.dir,
-          start_url: window.location.pathname || "./",
-          display: "standalone",
-          background_color: "#002664",
-          theme_color: "#002664",
-          icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
-        };
-
-        try {
-          const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-          if (manifestEl.dataset.blobUrl) {
-            URL.revokeObjectURL(manifestEl.dataset.blobUrl);
-          }
-          const url = URL.createObjectURL(blob);
-          manifestEl.href = url;
-          manifestEl.dataset.blobUrl = url;
-        } catch {
-          /* تجاهل */
-        }
-      }
-
-      /* ===================== Network: Hedged Fast Fetch ===================== */
-      async function fetchWithTimeout(url, timeoutMs, externalSignal) {
-        const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), timeoutMs);
-        const onAbort = () => controller.abort();
-
-        if (externalSignal) {
-          if (externalSignal.aborted) {
-            window.clearTimeout(timer);
-            throw new DOMException("Aborted", "AbortError");
-          }
-          externalSignal.addEventListener("abort", onAbort, { once: true });
-        }
-
-        try {
-          return await fetch(url, { signal: controller.signal, cache: "no-store" });
-        } finally {
-          window.clearTimeout(timer);
-          if (externalSignal) externalSignal.removeEventListener("abort", onAbort);
-        }
-      }
-
-      function normalizeArticle(raw, feed, category) {
-        const baseForUrls = raw.link || feed.url;
-        const link = safeUrl(raw.link, feed.url);
-        const meta = feed.isGoogle
-          ? cleanGoogleMeta(raw.title, raw.source, raw.description, feed.source)
-          : { title: stripHtml(raw.title), source: stripHtml(raw.source || feed.source) };
-
-        if (!meta.title) return null;
-
-        const source = meta.source || I18N[feed.lang].unknownSource;
-        const sourceDomain =
-          extractDomain(raw.sourceUrl) ||
-          feed.domain ||
-          extractDomain(link);
-
-        let desc = stripHtml(raw.description || raw.content || "");
-        const descNorm = desc.toLowerCase();
-        const titleNorm = meta.title.toLowerCase();
-        const isEcho =
-          !desc ||
-          desc.length < 22 ||
-          descNorm === titleNorm ||
-          (feed.isGoogle && (descNorm.startsWith(titleNorm.slice(0, 26)) || GOOGLE_SOURCE_RE.test(desc)));
-
-        if (isEcho) {
-          desc = "";
-        }
-
-        if (feed.keywordFilter) {
-          const haystack = `${meta.title} ${desc}`;
-          if (!feed.keywordFilter.test(haystack)) return null;
-        }
-
-        return {
-          id: makeArticleId(link, meta.title),
-          title: meta.title,
-          description: desc,
-          link,
-          image: normalizeImageUrl(raw.image, baseForUrls),
-          source,
-          sourceDomain,
-          lang: feed.lang,
-          category,
-          timestamp: parseDate(raw.pubDate),
-          isDemo: false
-        };
-      }
-
-      function parseXmlFeed(xmlText, feed, category) {
-        const doc = new DOMParser().parseFromString(xmlText, "text/xml");
-        if (doc.querySelector("parsererror")) {
-          throw new Error("Invalid XML");
-        }
-
-        let nodes = Array.from(doc.getElementsByTagName("item"));
-        const isAtom = nodes.length === 0;
-        if (isAtom) nodes = Array.from(doc.getElementsByTagName("entry"));
-        if (nodes.length === 0) return [];
-
-        const getText = (parent, tag) => {
-          const el = parent.getElementsByTagName(tag)[0];
-          return el ? (el.textContent || "").trim() : "";
-        };
-
-        const getBestMediaImage = (node, baseUrl) => {
-          const mediaCandidates = [];
-          const allMedia = [
-            ...Array.from(node.getElementsByTagNameNS("*", "content")),
-            ...Array.from(node.getElementsByTagNameNS("*", "thumbnail")),
-            ...Array.from(node.getElementsByTagName("media:content")),
-            ...Array.from(node.getElementsByTagName("media:thumbnail")),
-            ...Array.from(node.getElementsByTagName("enclosure")),
-            ...Array.from(node.getElementsByTagName("itunes:image"))
-          ];
-
-          for (const el of allMedia) {
-            const rawUrl = el.getAttribute("url") || el.getAttribute("href") || "";
-            if (!rawUrl) continue;
-            const medium = (el.getAttribute("medium") || "").toLowerCase();
-            const type = (el.getAttribute("type") || "").toLowerCase();
-            if (medium && medium !== "image") continue;
-            if (type && !type.startsWith("image/")) continue;
-
-            const safe = normalizeImageUrl(rawUrl, baseUrl);
-            if (!safe) continue;
-            const width = parseInt(el.getAttribute("width") || "0", 10) || 0;
-            mediaCandidates.push({ url: safe, width });
-          }
-
-          if (mediaCandidates.length > 0) {
-            mediaCandidates.sort((a, b) => b.width - a.width);
-            return mediaCandidates[0].url;
-          }
-
-          const htmlBlock =
-            getText(node, "content:encoded") ||
-            getText(node, "content") ||
-            getText(node, "summary") ||
-            getText(node, "description");
-          return extractImgFromHtmlString(htmlBlock, baseUrl);
-        };
-
-        const results = [];
-        for (const node of nodes) {
-          const rawTitle = getText(node, "title");
-          let rawLink = getText(node, "link");
-          if (isAtom && !rawLink) {
-            const links = Array.from(node.getElementsByTagName("link"));
-            const alt = links.find((l) => (l.getAttribute("rel") || "alternate") === "alternate") || links[0];
-            if (alt) rawLink = alt.getAttribute("href") || "";
-          }
-          const rawDesc = isAtom
-            ? (getText(node, "summary") || getText(node, "content"))
-            : getText(node, "description");
-          const rawContent = getText(node, "content:encoded") || getText(node, "content");
-          const rawDate = isAtom
-            ? (getText(node, "updated") || getText(node, "published"))
-            : (getText(node, "pubDate") || getText(node, "dc:date"));
-          const sourceEl = node.getElementsByTagName("source")[0];
-          const rawSource = sourceEl ? (sourceEl.textContent || "").trim() : "";
-          const sourceUrl = sourceEl ? (sourceEl.getAttribute("url") || "").trim() : "";
-
-          const article = normalizeArticle(
-            {
-              title: rawTitle,
-              link: rawLink,
-              description: rawDesc,
-              content: rawContent,
-              pubDate: rawDate,
-              source: rawSource,
-              sourceUrl,
-              image: getBestMediaImage(node, rawLink || feed.url)
-            },
-            feed,
-            category
-          );
-          if (article) results.push(article);
-        }
-
-        return results;
-      }
-
-      async function fetchViaProxy(proxyName, feed, category, signal) {
-        const encoded = encodeURIComponent(feed.url);
-
-        if (proxyName === "allorigins") {
-          const res = await fetchWithTimeout(
-            `https://api.allorigins.win/raw?url=${encoded}`,
-            PROXY_TIMEOUT_MS,
-            signal
-          );
-          if (!res.ok) throw new Error(`allorigins ${res.status}`);
-          const xml = await res.text();
-          return parseXmlFeed(xml, feed, category);
-        }
-
-        if (proxyName === "corsproxy") {
-          const res = await fetchWithTimeout(
-            `https://corsproxy.io/?url=${encoded}`,
-            PROXY_TIMEOUT_MS,
-            signal
-          );
-          if (!res.ok) throw new Error(`corsproxy ${res.status}`);
-          const xml = await res.text();
-          return parseXmlFeed(xml, feed, category);
-        }
-
-        // rss2json
-        const res = await fetchWithTimeout(
-          `https://api.rss2json.com/v1/api.json?rss_url=${encoded}`,
-          PROXY_TIMEOUT_MS,
-          signal
-        );
-        if (!res.ok) throw new Error(`rss2json ${res.status}`);
-        const data = await res.json();
-        if (!data || data.status !== "ok" || !Array.isArray(data.items)) {
-          throw new Error("rss2json bad payload");
-        }
-
-        return data.items
-          .map((it) => {
-            // لا تمرر title الخاص بـ Google News كاسم صحيفة
-            const itemSource = feed.isGoogle
-              ? (it.author && !GOOGLE_SOURCE_RE.test(it.author) ? it.author : "")
-              : (feed.source || it.author || (data.feed && data.feed.title) || "");
-
-            return normalizeArticle(
-              {
-                title: it.title,
-                link: it.link,
-                description: it.description,
-                content: it.content,
-                pubDate: it.pubDate,
-                source: itemSource,
-                image:
-                  it.thumbnail ||
-                  (it.enclosure && (it.enclosure.link || it.enclosure.thumbnail)) ||
-                  extractImgFromHtmlString(it.content, it.link || feed.url) ||
-                  extractImgFromHtmlString(it.description, it.link || feed.url)
-              },
-              feed,
-              category
-            );
-          })
-          .filter(Boolean);
-      }
-
-      // جلب متداخل مسرّع: يطلق الوسيط الأول فورًا، والبديل عند التأخر أو الفشل
-      function fetchFeedHedged(feed, category, externalSignal) {
-        const order = ["allorigins", "corsproxy", "rss2json"];
-        return new Promise((resolve) => {
-          if (externalSignal && externalSignal.aborted) {
-            resolve([]);
-            return;
-          }
-
-          let settled = false;
-          let failedCount = 0;
-          let startedCount = 0;
-          const controllers = [];
-          const timers = [];
-
-          const finish = (items) => {
-            if (settled) return;
-            settled = true;
-            timers.forEach((t) => window.clearTimeout(t));
-            controllers.forEach((c) => c.abort());
-            if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
-            resolve(Array.isArray(items) ? items : []);
-          };
-
-          const onExternalAbort = () => finish([]);
-          if (externalSignal) {
-            externalSignal.addEventListener("abort", onExternalAbort, { once: true });
-          }
-
-          const launch = (idx) => {
-            if (settled || idx >= order.length || idx < startedCount) return;
-            startedCount = idx + 1;
-            const c = new AbortController();
-            controllers.push(c);
-
-            fetchViaProxy(order[idx], feed, category, c.signal)
-              .then((items) => {
-                // إذا نجح تحليل الـ XML فعليًا (حتى لو 0 خبر يخص تشاد اليوم) أنهِ فورًا
-                finish(items);
-              })
-              .catch(() => {
-                failedCount += 1;
-                if (settled) return;
-                if (failedCount < order.length) {
-                  launch(startedCount);
-                } else {
-                  finish([]);
-                }
-              });
-          };
-
-          launch(0);
-          timers.push(window.setTimeout(() => launch(1), HEDGE_DELAY_1_MS));
-          timers.push(window.setTimeout(() => launch(2), HEDGE_DELAY_2_MS));
-        });
-      }
-
-      /* ===================== Dedupe, Diversity & Sort ===================== */
-      function dedupeAndSort(articles) {
-        const seenTitles = new Set();
-        const seenLinks = new Set();
-        const candidates = [];
-
-        for (const art of articles) {
-          if (!art || !art.title) continue;
-          const titleKey = art.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 56);
-          const linkKey = canonicalLinkKey(art.link);
-          if ((titleKey && seenTitles.has(titleKey)) || (linkKey && seenLinks.has(linkKey))) {
-            continue;
-          }
-          if (titleKey) seenTitles.add(titleKey);
-          if (linkKey) seenLinks.add(linkKey);
-          candidates.push(art);
-        }
-
-        // الأحدث أولًا مع أفضلية طفيفة للمقالات ذات الصور عند التقارب الزمني
-        candidates.sort((a, b) => {
-          const dt = (b.timestamp || 0) - (a.timestamp || 0);
-          if (Math.abs(dt) < 2 * 3600 * 1000 && Boolean(a.image) !== Boolean(b.image)) {
-            return b.image ? 1 : -1;
-          }
-          return dt;
-        });
-
-        // تنويع المصادر حتى لا يسيطر مصدر واحد على كامل الشبكة
-        const counts = new Map();
-        const diverse = [];
-        const overflow = [];
-
-        for (const art of candidates) {
-          const key = (art.source || "").toLowerCase();
-          const cur = counts.get(key) || 0;
-          if (cur < MAX_PER_SOURCE) {
-            counts.set(key, cur + 1);
-            diverse.push(art);
-          } else {
-            overflow.push(art);
-          }
-        }
-
-        return [...diverse, ...overflow].slice(0, MAX_ARTICLES);
-      }
-
-      /* ===================== Background og:image Enrichment ===================== */
-      async function enrichMissingImagesInBackground(articles, requestId, signal) {
-        const targets = articles
-          .filter((a) => !a.image && !a.isDemo && a.link && !/news\.google\.com/i.test(a.link))
-          .slice(0, 6);
-        if (targets.length === 0) return;
-
-        const concurrency = 3;
-        let idx = 0;
-
-        const worker = async () => {
-          while (idx < targets.length) {
-            if (requestId !== state.activeRequestId || (signal && signal.aborted)) return;
-            const art = targets[idx++];
-            try {
-              const res = await fetchWithTimeout(
-                `https://api.allorigins.win/raw?url=${encodeURIComponent(art.link)}`,
-                3500,
-                signal
-              );
-              if (!res.ok) continue;
-              const html = await res.text();
-              if (requestId !== state.activeRequestId) return;
-              const ogMatch =
-                html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
-                html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i) ||
-                html.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i);
-              if (!ogMatch || !ogMatch[1]) continue;
-
-              const imgUrl = normalizeImageUrl(ogMatch[1], art.link);
-              if (!imgUrl) continue;
-
-              art.image = imgUrl;
-              const wrap = els.newsContainer.querySelector(`[data-media-id="${art.id}"]`);
-              if (wrap) {
-                mountCardMedia(wrap, art, wrap.dataset.featured === "1");
-              }
-            } catch {
-              /* تجاهل بصمت دون إبطاء الواجهة */
-            }
-          }
-        };
-
-        await Promise.allSettled(Array.from({ length: concurrency }, worker));
-      }
-
-      /* ===================== Application State ===================== */
-      const savedLang = storage.get(STORAGE_KEYS.lang, "ar");
-      const savedTheme = storage.get(
-        STORAGE_KEYS.theme,
-        window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-      );
-
-      const state = {
-        lang: I18N[savedLang] ? savedLang : "ar",
-        category: "chad",
-        theme: savedTheme === "dark" ? "dark" : "light",
-        notifyEnabled: Boolean(storage.get(STORAGE_KEYS.notify, false)),
-        savedArticles: Array.isArray(storage.get(STORAGE_KEYS.saved, [])) ? storage.get(STORAGE_KEYS.saved, []) : [],
-        articles: [],
-        sourceMode: "loading", // live | cached | demo | saved | loading
-        isStreamingMore: false,
-        lastUpdated: 0,
-        searchQuery: "",
-        langFilter: "all",
-        sourceFilter: "all",
-        activeRequestId: 0,
-        activeController: null,
-        maxLoadTimer: null,
-        modalArticle: null,
-        lastFocusedEl: null,
-        pollTimer: null
-      };
-
-      /* ===================== DOM References ===================== */
-      const els = {
-        html: document.documentElement,
-        metaTheme: document.getElementById("metaTheme"),
-        metaDesc: document.getElementById("metaDescription"),
-        liveLabel: document.getElementById("liveLabel"),
-        appName: document.getElementById("appName"),
-        appDescription: document.getElementById("appDescription"),
-        themeToggle: document.getElementById("themeToggle"),
-        themeIcon: document.getElementById("themeIcon"),
-        notifyButton: document.getElementById("notifyButton"),
-        notifyButtonText: document.getElementById("notifyButtonText"),
-        languageSelect: document.getElementById("languageSelect"),
-        tickerWrap: document.getElementById("tickerWrap"),
-        tickerLabel: document.getElementById("tickerLabel"),
-        tickerTrack: document.getElementById("tickerTrack"),
-        categoriesNav: document.querySelector(".category-bar"),
-        categories: document.getElementById("categories"),
-        savedTabLabel: document.getElementById("savedTabLabel"),
-        
+        lang: "labarkouh_lang_v2",
+        theme: "labarkouh_theme_v2",
+        notify: "labarkouh_notify_v2",
+        saved: "labarkouh_saved_v2",
+        includeChadLocal: "labarkouh_chad_local_fr_v
